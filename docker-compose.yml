@@ -1,0 +1,63 @@
+# How to run (pick the line for your machine, or use the Makefile):
+#
+#   Mac (Ollama app installed on the Mac, uses the Apple GPU):
+#       docker compose up --build
+#   Linux / Windows with an NVIDIA GPU (Ollama runs in Docker):
+#       LLM_BASE_URL=http://ollama:11434/v1 docker compose --profile nvidia up --build
+#   Any machine, CPU only (Ollama runs in Docker, slow):
+#       LLM_BASE_URL=http://ollama:11434/v1 docker compose --profile cpu up --build
+#   Any other OpenAI-compatible server (LM Studio, vLLM, Colab...):
+#       set LLM_BASE_URL in .env, then: docker compose up --build
+
+x-ollama: &ollama
+  image: ollama/ollama:latest
+  volumes:
+    - ollama-models:/root/.ollama
+  ports:
+    - "11434:11434"
+  # Start the server, download the two models once, then keep serving.
+  entrypoint: ["/bin/sh", "-c"]
+  command:
+    - >
+      ollama serve &
+      sleep 5 &&
+      ollama pull ${VISION_MODEL:-qwen3-vl:4b} &&
+      ollama pull ${TEXT_MODEL:-qwen3:4b} &&
+      wait
+
+services:
+  llm:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-not-needed}
+      VISION_MODEL: ${VISION_MODEL:-qwen3-vl:4b}
+      TEXT_MODEL: ${TEXT_MODEL:-qwen3:4b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # makes the host reachable on Linux too
+
+  ollama-nvidia:
+    <<: *ollama
+    profiles: ["nvidia"]
+    networks:
+      default:
+        aliases: [ollama]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  ollama-cpu:
+    <<: *ollama
+    profiles: ["cpu"]
+    networks:
+      default:
+        aliases: [ollama]
+
+volumes:
+  ollama-models:
