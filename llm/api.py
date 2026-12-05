@@ -11,7 +11,7 @@ from . import config
 from .generate import Card, generate_cards
 from .read import read_file
 
-app = FastAPI(title="notes2quiz LLM service")
+app = FastAPI(title="ReCaLLMe LLM service")
 
 
 class GenerateRequest(BaseModel):

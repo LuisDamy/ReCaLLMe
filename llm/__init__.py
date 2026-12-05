@@ -1,4 +1,4 @@
-"""The LLM part of notes2quiz: read notes, then generate study cards."""
+"""The LLM part of ReCaLLMe: read notes, then generate study cards."""
 from .generate import Card, generate_cards
 from .read import read_file
 

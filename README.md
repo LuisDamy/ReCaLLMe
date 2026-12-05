@@ -1,4 +1,4 @@
-# notes2quiz
+# ReCaLLMe
 
 Turn a photo of your notes, a textbook page or a whiteboard into flashcards and quizzes,
 with open models that run on **your own machine**. Your notes never leave your laptop.
