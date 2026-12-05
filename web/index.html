@@ -8,7 +8,8 @@
   :root {
     --paper: #f6f3ec; --card: #ffffff; --ink: #1c1a16; --ink-2: #6b665c; --line: #e4dfd3;
     --accent: #3d3ad6; --accent-soft: #ecebfd; --good: #0b8a3e; --good-soft: #e4f5ea;
-    --bad: #c4302b; --bad-soft: #fbe9e8; --warn: #b26a00; --radius: 14px;
+    --bad: #c4302b; --bad-soft: #fbe9e8; --warn: #b26a00; --warn-soft: #fef4e2;
+    --fog: #64748b; --fog-soft: #eef2f6; --radius: 14px;
   }
   * { box-sizing: border-box; }
   html { background: var(--paper); min-height: 100%; }
@@ -16,18 +17,20 @@
          font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   button, input, select, textarea { font: inherit; color: inherit; }
   header { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line);
-           background: var(--card); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+           background: var(--card); position: sticky; top: 0; z-index: 20; flex-wrap: wrap; }
   .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
   .logo b { color: var(--accent); }
-  nav { display: flex; gap: 4px; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
   nav button { border: 0; background: none; padding: 8px 14px; border-radius: 999px; cursor: pointer; color: var(--ink-2); }
   nav button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-  .stats { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 14px; color: var(--ink-2); }
+  .stats { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 14px; color: var(--ink-2); flex-wrap: wrap; }
   .stats strong { color: var(--ink); }
   .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--line); }
   .pill.ok { background: var(--good-soft); color: var(--good); }
   .pill.bad { background: var(--bad-soft); color: var(--bad); }
-  main { max-width: 860px; margin: 0 auto; padding: 24px 20px 60px; }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 20px 60px; transition: max-width .2s; }
+  main.wide { max-width: 1180px; }
   h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); margin: 28px 0 10px; }
   h2 .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
           background: var(--ink); color: var(--paper); font-size: 12px; margin-right: 8px; }
@@ -37,10 +40,12 @@
   .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
   .drop small { color: var(--ink-2); display: block; margin-top: 4px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .btn { border: 1px solid var(--line); background: var(--card); padding: 9px 16px; border-radius: 10px; cursor: pointer; }
-  .btn:hover { border-color: var(--ink-2); }
+  .btn { border: 1px solid var(--line); background: var(--card); padding: 9px 16px; border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
+  .btn:hover:not(:disabled) { border-color: var(--ink-2); }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn.soft { background: var(--accent-soft); border-color: #cfcDFa; color: var(--accent); font-weight: 600; }
+  .btn.sm { padding: 6px 11px; font-size: 13px; border-radius: 8px; }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .chip { font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
@@ -50,10 +55,13 @@
   textarea { width: 100%; min-height: 220px; border: 1px solid var(--line); border-radius: 10px; padding: 12px;
              font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; background: #fffdf8; resize: vertical; }
   input[type=text], select { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--card); }
+  .check-pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid var(--line);
+                border-radius: 10px; background: var(--card); cursor: pointer; font-size: 14px; user-select: none; }
+  .check-pill input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
   .preview { max-height: 260px; max-width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; margin: 12px auto 0; }
   .busy { display: flex; align-items: center; gap: 10px; color: var(--accent); font-weight: 600; margin-top: 12px; }
   .spin { width: 18px; height: 18px; border: 3px solid var(--accent-soft); border-top-color: var(--accent);
-          border-radius: 50%; animation: spin 0.8s linear infinite; }
+          border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .error { background: var(--bad-soft); color: var(--bad); padding: 10px 14px; border-radius: 10px; margin-top: 12px; }
   .cards { display: grid; gap: 10px; margin-top: 12px; }
@@ -67,6 +75,81 @@
   .deck .meta { color: var(--ink-2); font-size: 13px; }
   .deck .row { margin-left: auto; }
   .due { color: var(--accent); font-weight: 600; }
+
+  /* ======================= MIND MAP (FOG OF WAR + SOCRATIC) ======================= */
+  .mm-toolbar { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+                padding: 12px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .mm-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .mm-stat { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); }
+  .mm-stat.g { background: var(--good-soft); color: var(--good); border-color: #b7e4c7; }
+  .mm-stat.y { background: var(--warn-soft); color: var(--warn); border-color: #f6d592; }
+  .mm-stat.r { background: var(--bad-soft); color: var(--bad); border-color: #f5c2c0; }
+  .mm-tip { font-size: 13.5px; color: var(--ink-2); margin: 0 0 12px; padding: 9px 14px; border-radius: 10px;
+            background: #efeae0; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .mm-tip b { color: var(--ink); }
+  .mm-viewport { position: relative; background: #fbf9f5; border: 1px solid var(--line); border-radius: 18px;
+                 height: 620px; overflow: auto; cursor: grab; box-shadow: inset 0 1px 4px rgba(28,26,22,.04);
+                 background-image: radial-gradient(#dfd9ca 1px, transparent 1px); background-size: 22px 22px; }
+  .mm-viewport.dragging { cursor: grabbing; user-select: none; }
+  .mm-stage { position: relative; transform-origin: 0 0; }
+  .mm-svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+  .mm-node { position: absolute; background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+             padding: 11px 13px; display: flex; flex-direction: column; justify-content: space-between;
+             box-shadow: 0 4px 14px rgba(28, 26, 22, 0.06); cursor: pointer; text-align: left;
+             transition: transform .12s, box-shadow .12s, border-color .15s; }
+  .mm-node:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(28, 26, 22, 0.11); }
+  .mm-node.root { border-color: var(--accent); border-width: 2.5px; background: linear-gradient(180deg, #ffffff 0%, #f5f4ff 100%); }
+  .mm-node.locked { border-color: #94a3b8; border-style: dashed; background: #f8fafc; }
+  .mm-node.green { border-color: var(--good); background: #f5fbf7; }
+  .mm-node.yellow { border-color: var(--warn); background: #fffbf2; }
+  .mm-node.red { border-color: var(--bad); background: #fff6f5; }
+  .mm-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: .05em; padding: 2px 7px; border-radius: 6px; width: fit-content; }
+  .mm-node.root .mm-tag { background: var(--accent-soft); color: var(--accent); }
+  .mm-node.locked .mm-tag { background: var(--fog-soft); color: #475569; }
+  .mm-node.unlocked .mm-tag { background: var(--accent-soft); color: var(--accent); }
+  .mm-node.green .mm-tag { background: var(--good-soft); color: var(--good); }
+  .mm-node.yellow .mm-tag { background: var(--warn-soft); color: var(--warn); }
+  .mm-node.red .mm-tag { background: var(--bad-soft); color: var(--bad); }
+  .mm-title { font-weight: 750; font-size: 14px; line-height: 1.25; color: var(--ink); margin-top: 4px;
+              display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mm-summary { font-size: 12px; line-height: 1.38; color: var(--ink-2); margin-top: 4px;
+                display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .mm-fog-box { position: relative; margin-top: 5px; padding: 5px 8px; border-radius: 8px; background: #eef2f6; overflow: hidden; }
+  .mm-fog-blur { font-size: 11px; color: #64748b; filter: blur(5px); user-select: none; white-space: nowrap; overflow: hidden; }
+  .mm-fog-cta { font-size: 11px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+  .mm-edge-pill { position: absolute; transform: translate(-50%, -50%); background: var(--card); color: var(--accent);
+                  border: 1.5px solid #c7c5f4; border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 650;
+                  cursor: pointer; white-space: nowrap; max-width: 155px; overflow: hidden; text-overflow: ellipsis;
+                  box-shadow: 0 2px 8px rgba(61, 58, 214, 0.10); z-index: 4; transition: transform .12s, background .12s, border-color .12s; }
+  .mm-edge-pill:hover { background: var(--accent); color: #fff; border-color: var(--accent); transform: translate(-50%, -50%) scale(1.05); }
+
+  /* ======================= MODAL (RECALL & SOCRATIC) ======================= */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(28, 26, 22, 0.52); backdrop-filter: blur(2px);
+                    display: grid; place-items: center; padding: 16px; z-index: 50; }
+  .modal-card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px;
+                width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+                box-shadow: 0 20px 50px rgba(28, 26, 22, 0.22); display: flex; flex-direction: column; gap: 14px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .modal-eyebrow { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--accent); }
+  .modal-title { font-size: 20px; font-weight: 800; margin-top: 2px; line-height: 1.25; }
+  .modal-close { border: 1px solid var(--line); background: var(--paper); width: 32px; height: 32px; border-radius: 50%;
+                 cursor: pointer; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
+  .modal-textarea { min-height: 100px; font-family: inherit; font-size: 15px; background: #fffdf8; }
+  .socratic-box { background: var(--accent-soft); border: 1px solid #cfcDFa; border-radius: 14px; padding: 14px 16px; }
+  .socratic-q { font-size: 16.5px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+  .socratic-hint { font-size: 13.5px; color: var(--accent); margin-top: 8px; cursor: pointer; font-weight: 600; display: inline-block; }
+  .grade-box { border-radius: 14px; padding: 14px 16px; border: 1.5px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+  .grade-box.green { background: var(--good-soft); border-color: var(--good); }
+  .grade-box.yellow { background: var(--warn-soft); border-color: var(--warn); }
+  .grade-box.red { background: var(--bad-soft); border-color: var(--bad); }
+  .grade-label { font-weight: 800; font-size: 14px; }
+  .grade-box.green .grade-label { color: var(--good); }
+  .grade-box.yellow .grade-label { color: var(--warn); }
+  .grade-box.red .grade-label { color: var(--bad); }
+  .ref-box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; font-size: 14px; }
+  .ref-box small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); font-weight: 700; margin-bottom: 3px; }
+
   /* practice */
   .study { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 28px; min-height: 320px;
            display: flex; flex-direction: column; gap: 16px; }
@@ -86,11 +169,16 @@
   .grades small { display: block; color: var(--ink-2); font-size: 12px; }
   .grades .btn.primary small { color: rgba(255,255,255,.85); }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper);
-           padding: 10px 18px; border-radius: 999px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
+           padding: 10px 18px; border-radius: 999px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 80; }
   .toast.show { opacity: 1; }
   .empty { text-align: center; padding: 40px 10px; color: var(--ink-2); }
   .hidden { display: none !important; }
-  @media (max-width: 600px) { .question { font-size: 19px; } .study { padding: 18px; } header { gap: 10px; } }
+  @media (max-width: 600px) {
+    .question { font-size: 19px; }
+    .study { padding: 18px; }
+    header { gap: 10px; }
+    .mm-viewport { height: 500px; }
+  }
 </style>
 </head>
 <body>
@@ -98,6 +186,7 @@
   <div class="logo">Re<b>CaLLM</b>e</div>
   <nav>
     <button data-view="create" class="on">Create</button>
+    <button data-view="mindmap">🧠 Mind Map</button>
     <button data-view="decks">Decks</button>
     <button data-view="practise">Practise</button>
   </nav>
@@ -108,7 +197,7 @@
   </div>
 </header>
 
-<main>
+<main id="main">
   <!-- ======================= CREATE ======================= -->
   <section id="view-create">
     <h2><span class="n">1</span>Your notes</h2>
@@ -118,31 +207,78 @@
       <small>or click to choose · on a phone you can take a photo</small>
     </label>
     <div class="chips" id="samples"></div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="paste">✏️ Paste text instead</button></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="paste">✏️ Paste text instead</button>
+      <button class="btn soft" id="try-demo-map">✨ Open instant Demo Mind Map</button>
+    </div>
     <img id="preview" class="preview hidden" alt="">
     <div id="read-busy" class="busy hidden"><div class="spin"></div><span>Reading your notes… <span class="timer"></span></span></div>
     <div id="read-error" class="error hidden"></div>
 
     <div id="step-text" class="hidden">
       <h2><span class="n">2</span>Check the text <span class="muted" id="read-time"></span></h2>
-      <p class="muted" style="margin-top:-4px">The model read this from your notes. Fix anything it got wrong: the cards are made from this text.</p>
+      <p class="muted" style="margin-top:-4px">The model read this from your notes. Fix anything it got wrong: your mind map and cards are built from this text.</p>
       <textarea id="text" spellcheck="false"></textarea>
 
-      <h2><span class="n">3</span>Make the cards</h2>
+      <h2><span class="n">3</span>Make cards &amp; interactive mind map</h2>
       <div class="row">
         <input type="text" id="deck-name" placeholder="Deck name" style="flex:1;min-width:180px">
         <select id="count">
           <option value="5">5 cards</option><option value="10" selected>10 cards</option>
           <option value="15">15 cards</option><option value="20">20 cards</option>
         </select>
-        <button class="btn primary" id="generate">Generate cards</button>
+        <select id="branches">
+          <option value="4">4 map branches</option>
+          <option value="5" selected>5 map branches</option>
+          <option value="6">6 map branches</option>
+        </select>
+        <label class="check-pill">
+          <input type="checkbox" id="with-mindmap" checked>
+          <span>Include Mind Map</span>
+        </label>
+        <button class="btn primary" id="generate">Generate study pack</button>
       </div>
-      <div id="gen-busy" class="busy hidden"><div class="spin"></div><span>Writing your cards… <span class="timer"></span></span></div>
+      <div id="gen-busy" class="busy hidden"><div class="spin"></div><span>Building your study pack… <span class="timer"></span></span></div>
       <div id="gen-error" class="error hidden"></div>
       <div id="result" class="hidden">
         <p class="muted" id="gen-info"></p>
-        <div class="row"><button class="btn primary" id="practise-new">Practise this deck →</button></div>
+        <div class="row">
+          <button class="btn primary" id="open-new-map">🧠 Explore Mind Map (Fog of War) →</button>
+          <button class="btn soft" id="practise-new">🃏 Practise cards →</button>
+        </div>
         <div class="cards" id="card-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= MIND MAP ======================= -->
+  <section id="view-mindmap" class="hidden">
+    <div class="mm-toolbar">
+      <select id="mm-deck-select" style="min-width:200px;font-weight:600"></select>
+      <button class="btn sm soft" id="mm-fog-btn">🌫️ Fog of War: ON</button>
+      <button class="btn sm" id="mm-relock-btn" title="Lock all child branches again for active recall">↺ Re-lock all</button>
+      <button class="btn sm" id="mm-demo-btn">✨ Load Demo</button>
+
+      <div class="mm-badges" id="mm-stats"></div>
+
+      <div class="row" style="margin-left:auto;gap:4px">
+        <button class="btn sm" id="mm-zoom-out">−</button>
+        <button class="btn sm" id="mm-zoom-reset">100%</button>
+        <button class="btn sm" id="mm-zoom-in">+</button>
+      </div>
+    </div>
+
+    <div class="mm-tip">
+      <span>💡 <b>Active Recall:</b> Click any <b>🔒 locked branch</b> to explain what you remember (graded 🟢/🟡/🔴), or click any <b>💬 edge pill</b> for a <b>Socratic question</b> connecting two concepts!</span>
+      <button class="btn sm primary hidden" id="mm-build-missing">✨ Generate Mind Map for this deck</button>
+    </div>
+
+    <div id="mm-gen-busy" class="busy hidden" style="margin-bottom:12px"><div class="spin"></div><span>Generating Mind Map from deck notes… <span class="timer"></span></span></div>
+
+    <div class="mm-viewport" id="mm-viewport">
+      <div class="mm-stage" id="mm-stage">
+        <svg class="mm-svg" id="mm-svg"></svg>
+        <div id="mm-layer"></div>
       </div>
     </div>
   </section>
@@ -152,10 +288,11 @@
     <div class="row" style="justify-content:space-between">
       <h2 style="margin:0">Your decks</h2>
       <div class="row">
+        <button class="btn soft" id="load-demo-deck">✨ Add Demo Deck</button>
         <label class="btn">⬆️ Import deck<input type="file" id="import" accept=".json" hidden></label>
       </div>
     </div>
-    <p class="muted">Decks are stored only in this browser. Export one to share it with a classmate.</p>
+    <p class="muted">Decks &amp; Mind Maps are stored locally in this browser (works offline / Airplane Mode). Export one to share it.</p>
     <div id="deck-list"></div>
   </section>
 
@@ -164,9 +301,57 @@
     <div id="study" class="study"></div>
   </section>
 </main>
+
+<!-- ======================= ACTIVE RECALL / SOCRATIC MODAL ======================= -->
+<div class="modal-backdrop hidden" id="mm-modal">
+  <div class="modal-card" id="mm-modal-body"></div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
+// ------------------------------------------------------------ built-in demo pack (instant 0s preview + offline)
+const DEMO_DECK = {
+  id: "demo-photosynthesis",
+  name: "Photosynthesis & Cellular Energy (Demo)",
+  created: 1764936000000,
+  text: "# Photosynthesis\n\nPhotosynthesis converts light energy into chemical energy stored in glucose inside chloroplasts.\n\n## Light-Dependent Reactions (Thylakoids)\nChlorophyll absorbs red and blue light and splits water (photolysis), releasing O2 and generating ATP and NADPH.\n\n## Calvin Cycle (Stroma)\nThe enzyme RuBisCO fixes CO2 into organic carbon using ATP and NADPH from the light reactions to synthesize G3P and glucose.\n\n## Limiting Factors\nLight intensity, CO2 concentration, and temperature regulate photosynthetic rate; excess heat triggers photorespiration.",
+  mindMap: {
+    topic: "Photosynthesis",
+    nodes: [
+      { id: "root", title: "Photosynthesis", summary: "Chloroplast process turning solar energy, H2O, and CO2 into glucose and oxygen.", parent: null, level: 0 },
+      { id: "b1", title: "Light Reactions", summary: "Occur in thylakoid membranes where chlorophyll captures light to split water and produce ATP and NADPH.", parent: "root", level: 1 },
+      { id: "b1_s1", title: "Chlorophyll & Photolysis", summary: "Chlorophyll absorbs red/blue wavelengths while H2O splits into electrons, protons, and O2 gas.", parent: "b1", level: 2 },
+      { id: "b1_s2", title: "ATP & NADPH Carriers", summary: "Energy and electron carriers shuttled from thylakoids into the stroma.", parent: "b1", level: 2 },
+      { id: "b2", title: "Calvin Cycle", summary: "Light-independent cycle in the stroma consuming ATP and NADPH to fix CO2 into glucose.", parent: "root", level: 1 },
+      { id: "b2_s1", title: "RuBisCO Fixation", summary: "Enzyme RuBisCO attaches atmospheric CO2 onto RuBP to initiate sugar synthesis.", parent: "b2", level: 2 },
+      { id: "b3", title: "Limiting Factors", summary: "Light intensity, CO2 concentration, and temperature govern the rate; extreme heat causes photorespiration.", parent: "root", level: 1 }
+    ],
+    edges: [
+      { id: "e_root_b1", source: "root", target: "b1", relation: "stage 1 in thylakoids" },
+      { id: "e_b1_s1", source: "b1", target: "b1_s1", relation: "splits H2O via" },
+      { id: "e_b1_s2", source: "b1", target: "b1_s2", relation: "produces carriers" },
+      { id: "e_root_b2", source: "root", target: "b2", relation: "stage 2 in stroma" },
+      { id: "e_b2_s1", source: "b2", target: "b2_s1", relation: "catalyzed by" },
+      { id: "e_root_b3", source: "root", target: "b3", relation: "constrained by" }
+    ]
+  },
+  nodeProgress: {
+    root: { mastery: "unlocked" },
+    b1: { mastery: "locked" },
+    b1_s1: { mastery: "locked" },
+    b1_s2: { mastery: "locked" },
+    b2: { mastery: "locked" },
+    b2_s1: { mastery: "locked" },
+    b3: { mastery: "locked" }
+  },
+  cards: [
+    { id: 0, type: "flashcard", question: "Where do light-dependent reactions happen and what energy carriers do they make?", answer: "In the thylakoid membranes; they produce ATP and NADPH (plus O2).", options: [], explanation: "ATP and NADPH power the Calvin cycle in the stroma.", box: 0, due: 0 },
+    { id: 1, type: "mcq", question: "Which enzyme fixes carbon dioxide in the Calvin cycle?", answer: "RuBisCO", options: ["RuBisCO", "ATP synthase", "Amylase", "Lipase"], explanation: "RuBisCO attaches CO2 to RuBP in the stroma.", box: 0, due: 0 },
+    { id: 2, type: "mcq", question: "Where does the oxygen gas released in photosynthesis come from?", answer: "Splitting of water (photolysis)", options: ["Splitting of water (photolysis)", "Breakdown of CO2", "Glucose oxidation", "Stroma fermentation"], explanation: "Water molecules are split during the light reactions.", box: 0, due: 0 }
+  ]
+};
+
 // ------------------------------------------------------------ storage (this browser only)
 const STORE = "recallme-v1";
 let memory = { decks: [], points: 0, streak: 0, lastDay: null };
@@ -176,13 +361,36 @@ load();
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1600); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1800); }
 function show(id, on = true) { $(id).classList.toggle("hidden", !on); }
 
+function initProgressForMap(mm) {
+  const prog = {};
+  if (!mm || !Array.isArray(mm.nodes)) return prog;
+  mm.nodes.forEach(n => { prog[n.id] = { mastery: (!n.parent || n.level === 0) ? "unlocked" : "locked" }; });
+  return prog;
+}
+
+function ensureDemoDeck() {
+  let existing = memory.decks.find(d => d.id === DEMO_DECK.id);
+  if (!existing) {
+    existing = JSON.parse(JSON.stringify(DEMO_DECK));
+    memory.decks.unshift(existing);
+    save();
+  }
+  return existing;
+}
+
 // ------------------------------------------------------------ navigation
+let currentView = "create";
+let activeMapDeckId = null;
+
 function go(view) {
+  currentView = view;
+  $("main").classList.toggle("wide", view === "mindmap");
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
-  ["create", "decks", "practise"].forEach(v => show("view-" + v, v === view));
+  ["create", "mindmap", "decks", "practise"].forEach(v => show("view-" + v, v === view));
+  if (view === "mindmap") renderMindMapView();
   if (view === "decks") renderDecks();
   if (view === "practise" && !session) startSession(null);
 }
@@ -191,6 +399,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.data
 // ------------------------------------------------------------ points and streak
 function today() { return new Date().toISOString().slice(0, 10); }
 function addPoints(n) {
+  if (n <= 0) return;
   memory.points += n;
   const t = today();
   if (memory.lastDay !== t) {
@@ -209,23 +418,71 @@ async function checkServer() {
   try {
     const r = await fetch("/health"); const h = await r.json();
     if (r.ok && h.ok) { pill.className = "pill ok"; pill.textContent = "models ready"; }
-    else { pill.className = "pill bad"; pill.textContent = h.missing ? "missing: " + h.missing.join(", ") : "model server offline"; }
-  } catch (e) { pill.className = "pill bad"; pill.textContent = "service offline"; }
+    else { pill.className = "pill warn"; pill.textContent = h.missing ? "missing: " + h.missing.join(", ") : "model server offline"; }
+  } catch (e) { pill.className = "pill warn"; pill.textContent = "offline / airplane mode"; }
 }
 checkServer();
 
-// ------------------------------------------------------------ timers for slow steps
+// ------------------------------------------------------------ timers & API helper
 function busy(id, on) {
   show(id, on);
   const box = $(id), span = box.querySelector(".timer");
   clearInterval(box._t);
-  if (on) { const start = Date.now(); span.textContent = "0 s"; box._t = setInterval(() => span.textContent = Math.round((Date.now() - start) / 1000) + " s", 500); }
+  if (on && span) { const start = Date.now(); span.textContent = "0 s"; box._t = setInterval(() => span.textContent = Math.round((Date.now() - start) / 1000) + " s", 500); }
 }
 async function api(url, options) {
   const r = await fetch(url, options);
   let body = {}; try { body = await r.json(); } catch (e) {}
   if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : `Error ${r.status}`);
   return body;
+}
+
+// Offline fallback evaluator for Airplane Mode demos
+const STOP = new Set(["the","and","for","that","with","from","this","into","your","are","was","were","que","con","para","por","una","uno","los","las","del","como"]);
+function offlineGradeRecall(concept, refSummary, studentAnswer) {
+  const trimmed = (studentAnswer || "").trim();
+  if (!trimmed) return { mastery: "red", feedback: "Write what you recall about this concept to unlock it.", missing_point: refSummary, offline: true };
+  const terms = [...new Set(refSummary.toLowerCase().replace(/[^a-z0-9áéíóúüñ\s]/gi, " ").split(/\s+/).filter(w => w.length >= 4 && !STOP.has(w)))];
+  const low = trimmed.toLowerCase();
+  const hits = terms.filter(t => low.includes(t.slice(0, Math.max(4, t.length - 2))));
+  const ratio = terms.length ? hits.length / terms.length : 0.5;
+  const missed = terms.filter(t => !hits.includes(t)).slice(0, 4);
+  if (ratio >= 0.52 || (hits.length >= 3 && trimmed.length >= 35)) {
+    return { mastery: "green", feedback: `Great active recall on ${concept}! You captured the key idea (offline check).`, missing_point: "", offline: true };
+  }
+  if (ratio >= 0.22 || hits.length >= 1) {
+    return { mastery: "yellow", feedback: "Partially right—you recalled part of it, but missed a few key details (offline check).", missing_point: missed.length ? "Key terms to include: " + missed.join(", ") : refSummary, offline: true };
+  }
+  return { mastery: "red", feedback: "Core idea missing. Compare your explanation with the reference summary below (offline check).", missing_point: refSummary, offline: true };
+}
+
+async function gradeRecallSmart(concept, reference_summary, student_answer) {
+  try {
+    return await api("/grade-recall", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ concept, reference_summary, student_answer })
+    });
+  } catch (e) {
+    return offlineGradeRecall(concept, reference_summary, student_answer);
+  }
+}
+
+async function socraticSmart(concept_a, concept_b, context, relation) {
+  try {
+    return await api("/socratic", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ concept_a, concept_b, context })
+    });
+  } catch (e) {
+    const rel = relation ? ` (${relation})` : "";
+    return {
+      question: `How does "${concept_a}" directly drive, enable, or constrain "${concept_b}"${rel}?`,
+      hint: `Trace what ${concept_a} produces or changes that affects ${concept_b}.`,
+      offline: true
+    };
+  }
 }
 
 // ------------------------------------------------------------ step 1: read
@@ -255,6 +512,7 @@ drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
 drop.ondragleave = () => drop.classList.remove("over");
 drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]); };
 $("paste").onclick = () => { sourceName = ""; show("preview", false); showText("", "paste or type your notes"); $("text").focus(); };
+$("try-demo-map").onclick = () => { const d = ensureDemoDeck(); activeMapDeckId = d.id; go("mindmap"); };
 
 async function loadSamples() {
   try {
@@ -277,26 +535,46 @@ async function loadSamples() {
 }
 loadSamples();
 
-// ------------------------------------------------------------ step 2-3: generate
+// ------------------------------------------------------------ step 2-3: generate cards + mindmap
 let lastDeckId = null;
 $("generate").onclick = async () => {
   const text = $("text").value.trim();
   if (!text) { toast("The text is empty"); return; }
   show("gen-error", false); show("result", false); $("generate").disabled = true;
   busy("gen-busy", true);
-  const start = Date.now(), count = +$("count").value;
+  const start = Date.now(), count = +$("count").value, max_branches = +$("branches").value;
+  const wantMap = $("with-mindmap").checked;
   try {
-    const { cards } = await api("/generate", { method: "POST", headers: { "Content-Type": "application/json" },
-                                                body: JSON.stringify({ text, count }) });
-    if (!cards.length) throw new Error("the model gave no usable cards. Try again or shorten the text.");
-    const deck = { id: Date.now().toString(36), name: $("deck-name").value.trim() || "My notes",
-                   created: Date.now(), cards: cards.map((c, i) => ({ ...c, id: i, box: 0, due: 0 })) };
-    memory.decks.unshift(deck); save(); lastDeckId = deck.id;
+    const tasks = [
+      api("/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, count }) })
+    ];
+    if (wantMap) {
+      tasks.push(api("/mindmap", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, max_branches }) }));
+    }
+    const [cardRes, mapRes] = await Promise.all(tasks);
+    const cards = cardRes.cards || [];
+    if (!cards.length && !mapRes) throw new Error("the model gave no usable output. Try again or shorten the text.");
+
+    const deckName = $("deck-name").value.trim() || (mapRes && mapRes.topic) || "My notes";
+    const deck = {
+      id: Date.now().toString(36),
+      name: deckName,
+      created: Date.now(),
+      text,
+      mindMap: mapRes || null,
+      nodeProgress: mapRes ? initProgressForMap(mapRes) : {},
+      cards: cards.map((c, i) => ({ ...c, id: i, box: 0, due: 0 }))
+    };
+    memory.decks.unshift(deck); save();
+    lastDeckId = deck.id; activeMapDeckId = deck.id;
+
     const seconds = ((Date.now() - start) / 1000).toFixed(1);
-    $("gen-info").textContent = `${cards.length} of ${count} cards in ${seconds} s · saved as “${deck.name}”`;
+    const mapSummary = mapRes ? ` + mind map (${mapRes.nodes.length} nodes)` : "";
+    $("gen-info").textContent = `${cards.length} cards${mapSummary} in ${seconds} s · saved as “${deck.name}”`;
+    show("open-new-map", !!mapRes);
     renderCardList(cards); show("result");
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (e) { $("gen-error").textContent = "Could not make the cards: " + e.message; show("gen-error"); }
+  } catch (e) { $("gen-error").textContent = "Could not build study pack: " + e.message; show("gen-error"); }
   finally { busy("gen-busy", false); $("generate").disabled = false; }
 };
 function renderCardList(cards) {
@@ -310,30 +588,498 @@ function renderCardList(cards) {
   });
 }
 $("practise-new").onclick = () => { startSession(lastDeckId); go("practise"); };
+$("open-new-map").onclick = () => { activeMapDeckId = lastDeckId; go("mindmap"); };
+
+// ------------------------------------------------------------ MIND MAP ENGINE (Layout + Fog of War + Socratic)
+let fogOfWar = true;
+let mmZoom = 1;
+
+function computeTreeLayout(mm) {
+  if (!mm || !mm.nodes || !mm.nodes.length) return { nodes: [], edges: [], w: 860, h: 520 };
+  const W_BY_LVL = [215, 228, 224], H_BY_LVL = [98, 114, 108];
+  const HGAP = 148, VGAP = 28, PADX = 52, PADY = 48;
+
+  const byId = new Map(), kids = new Map();
+  let root = mm.nodes.find(n => !n.parent || n.level === 0) || mm.nodes[0];
+  mm.nodes.forEach(n => {
+    byId.set(n.id, n);
+    if (n.parent && n.id !== root.id) {
+      if (!kids.has(n.parent)) kids.set(n.parent, []);
+      kids.get(n.parent).push(n);
+    }
+  });
+  mm.nodes.forEach(n => {
+    if (n.id !== root.id && (!n.parent || !byId.has(n.parent))) {
+      if (!kids.has(root.id)) kids.set(root.id, []);
+      if (!kids.get(root.id).includes(n)) kids.get(root.id).push(n);
+    }
+  });
+
+  const spanMap = new Map();
+  function measure(node, depth) {
+    const ownH = H_BY_LVL[Math.min(depth, 2)];
+    const ch = kids.get(node.id) || [];
+    if (!ch.length) { spanMap.set(node.id, ownH); return ownH; }
+    const sum = ch.reduce((a, k) => a + measure(k, depth + 1), 0) + VGAP * (ch.length - 1);
+    const s = Math.max(ownH, sum);
+    spanMap.set(node.id, s);
+    return s;
+  }
+  const totalH = measure(root, 0);
+  const placed = new Map();
+  let maxRight = 0;
+
+  function place(node, depth, topY) {
+    const w = W_BY_LVL[Math.min(depth, 2)], h = H_BY_LVL[Math.min(depth, 2)];
+    const span = spanMap.get(node.id) || h;
+    let x = PADX;
+    for (let d = 0; d < depth; d++) x += W_BY_LVL[Math.min(d, 2)] + HGAP;
+    const y = topY + (span - h) / 2;
+    maxRight = Math.max(maxRight, x + w);
+    placed.set(node.id, { ...node, level: depth, x, y, w, h });
+
+    const ch = kids.get(node.id) || [];
+    const chTotal = ch.reduce((a, k) => a + (spanMap.get(k.id) || h), 0) + Math.max(0, ch.length - 1) * VGAP;
+    let cy = topY + (chTotal < span ? (span - chTotal) / 2 : 0);
+    ch.forEach(child => {
+      const cs = spanMap.get(child.id) || h;
+      place(child, depth + 1, cy);
+      cy += cs + VGAP;
+    });
+  }
+  place(root, 0, PADY);
+
+  const edges = [];
+  (mm.edges || []).forEach(e => {
+    const s = placed.get(e.source), t = placed.get(e.target);
+    if (!s || !t) return;
+    const x1 = s.x + s.w, y1 = s.y + s.h / 2;
+    const x2 = t.x, y2 = t.y + t.h / 2;
+    const dx = Math.max(48, (x2 - x1) * 0.5);
+    edges.push({
+      ...e, s, t, x1, y1, x2, y2,
+      path: `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`,
+      mx: (x1 + x2) / 2, my: (y1 + y2) / 2
+    });
+  });
+
+  return { nodes: [...placed.values()], edges, w: Math.max(880, maxRight + PADX), h: Math.max(540, totalH + PADY * 2) };
+}
+
+function getActiveMapDeck() {
+  if (!memory.decks.length) ensureDemoDeck();
+  let deck = memory.decks.find(d => d.id === activeMapDeckId) || memory.decks.find(d => d.mindMap) || memory.decks[0];
+  if (deck) activeMapDeckId = deck.id;
+  return deck;
+}
+
+function renderMindMapView() {
+  const deck = getActiveMapDeck();
+  const sel = $("mm-deck-select");
+  sel.innerHTML = "";
+  memory.decks.forEach(d => {
+    const opt = el("option", "", (d.mindMap ? "🧠 " : "🃏 ") + d.name);
+    opt.value = d.id;
+    if (deck && d.id === deck.id) opt.selected = true;
+    sel.appendChild(opt);
+  });
+
+  $("mm-fog-btn").textContent = fogOfWar ? "🌫️ Fog of War: ON" : "👁️ Fog of War: OFF";
+  $("mm-fog-btn").className = "btn sm " + (fogOfWar ? "soft" : "");
+  $("mm-zoom-reset").textContent = Math.round(mmZoom * 100) + "%";
+
+  const statsBox = $("mm-stats");
+  statsBox.innerHTML = "";
+  const layer = $("mm-layer");
+  const svg = $("mm-svg");
+  layer.innerHTML = "";
+  svg.innerHTML = "";
+
+  if (!deck || !deck.mindMap) {
+    show("mm-build-missing", !!(deck && deck.text));
+    const empty = el("div", "empty", deck && deck.text
+      ? `“${deck.name}” does not have a Mind Map yet. Click “Generate Mind Map for this deck” above, or load the Demo.`
+      : "No Mind Map yet. Generate a study pack in Create or click ✨ Load Demo.");
+    empty.style.padding = "90px 20px";
+    layer.appendChild(empty);
+    $("mm-stage").style.width = "100%";
+    $("mm-stage").style.height = "100%";
+    return;
+  }
+
+  show("mm-build-missing", false);
+  if (!deck.nodeProgress) deck.nodeProgress = initProgressForMap(deck.mindMap);
+
+  const lockable = deck.mindMap.nodes.filter(n => n.level > 0);
+  let g = 0, y = 0, r = 0, l = 0;
+  lockable.forEach(n => {
+    const m = (deck.nodeProgress[n.id] && deck.nodeProgress[n.id].mastery) || "locked";
+    if (m === "green") g++; else if (m === "yellow") y++; else if (m === "red") r++; else l++;
+  });
+  statsBox.appendChild(el("span", "mm-stat g", `🟢 ${g} mastered`));
+  statsBox.appendChild(el("span", "mm-stat y", `🟡 ${y} partial`));
+  statsBox.appendChild(el("span", "mm-stat r", `🔴 ${r} review`));
+  statsBox.appendChild(el("span", "mm-stat", `🔒 ${l} locked`));
+
+  const layout = computeTreeLayout(deck.mindMap);
+  const stage = $("mm-stage");
+  stage.style.width = Math.round(layout.w * mmZoom) + "px";
+  stage.style.height = Math.round(layout.h * mmZoom) + "px";
+
+  svg.setAttribute("width", layout.w);
+  svg.setAttribute("height", layout.h);
+  svg.style.transform = `scale(${mmZoom})`;
+  svg.style.transformOrigin = "0 0";
+  layer.style.transform = `scale(${mmZoom})`;
+  layer.style.transformOrigin = "0 0";
+  layer.style.width = layout.w + "px";
+  layer.style.height = layout.h + "px";
+
+  const NS = "http://www.w3.org/2000/svg";
+  layout.edges.forEach(edge => {
+    const tm = (deck.nodeProgress[edge.target] && deck.nodeProgress[edge.target].mastery) || "locked";
+    const stroke = tm === "green" ? "#0b8a3e" : tm === "yellow" ? "#b26a00" : tm === "red" ? "#c4302b" : "#9aa4b2";
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", edge.path);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", stroke);
+    p.setAttribute("stroke-width", "2.4");
+    if (fogOfWar && tm === "locked") p.setAttribute("stroke-dasharray", "6,5");
+    svg.appendChild(p);
+
+    [[edge.x1, edge.y1], [edge.x2, edge.y2]].forEach(([cx, cy]) => {
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", "4");
+      c.setAttribute("fill", stroke);
+      svg.appendChild(c);
+    });
+
+    const pill = el("button", "mm-edge-pill", "💬 " + (edge.relation || "Socratic ?"));
+    pill.title = `Socratic question: How does ${edge.s.title} relate to ${edge.t.title}?`;
+    pill.style.left = edge.mx + "px";
+    pill.style.top = edge.my + "px";
+    pill.onclick = (ev) => { ev.stopPropagation(); openSocraticModal(deck, edge); };
+    layer.appendChild(pill);
+  });
+
+  layout.nodes.forEach(node => {
+    const rawM = node.level === 0 ? "unlocked" : ((deck.nodeProgress[node.id] && deck.nodeProgress[node.id].mastery) || "locked");
+    const masked = fogOfWar && rawM === "locked" && node.level > 0;
+    const cls = node.level === 0 ? "root" : (!fogOfWar && rawM === "locked" ? "unlocked" : rawM);
+
+    const card = el("div", "mm-node " + cls);
+    card.style.left = node.x + "px";
+    card.style.top = node.y + "px";
+    card.style.width = node.w + "px";
+    card.style.height = node.h + "px";
+
+    const labelText = node.level === 0 ? "★ Central Topic"
+      : rawM === "green" ? "🟢 Mastered"
+      : rawM === "yellow" ? "🟡 Partial"
+      : rawM === "red" ? "🔴 Needs review"
+      : fogOfWar ? "🔒 Fog of War" : "👁️ Unlocked";
+    card.appendChild(el("span", "mm-tag", labelText));
+    card.appendChild(el("div", "mm-title", node.title));
+
+    if (masked) {
+      const fbox = el("div", "mm-fog-box");
+      fbox.appendChild(el("div", "mm-fog-blur", node.summary));
+      fbox.appendChild(el("div", "mm-fog-cta", "Click to recall & unlock →"));
+      card.appendChild(fbox);
+    } else {
+      card.appendChild(el("div", "mm-summary", node.summary));
+    }
+
+    card.onclick = () => openNodeModal(deck, node);
+    layer.appendChild(card);
+  });
+}
+
+$("mm-deck-select").onchange = (e) => { activeMapDeckId = e.target.value; renderMindMapView(); };
+$("mm-fog-btn").onclick = () => { fogOfWar = !fogOfWar; renderMindMapView(); };
+$("mm-relock-btn").onclick = () => {
+  const deck = getActiveMapDeck();
+  if (!deck || !deck.mindMap) return;
+  deck.nodeProgress = initProgressForMap(deck.mindMap);
+  save(); renderMindMapView(); toast("Branches re-locked for Active Recall");
+};
+$("mm-demo-btn").onclick = () => { const d = ensureDemoDeck(); activeMapDeckId = d.id; renderMindMapView(); toast("Demo Mind Map ready"); };
+$("mm-zoom-in").onclick = () => { mmZoom = Math.min(1.5, +(mmZoom + 0.15).toFixed(2)); renderMindMapView(); };
+$("mm-zoom-out").onclick = () => { mmZoom = Math.max(0.6, +(mmZoom - 0.15).toFixed(2)); renderMindMapView(); };
+$("mm-zoom-reset").onclick = () => { mmZoom = 1; renderMindMapView(); };
+
+$("mm-build-missing").onclick = async () => {
+  const deck = getActiveMapDeck();
+  if (!deck || !deck.text) return;
+  busy("mm-gen-busy", true); $("mm-build-missing").disabled = true;
+  try {
+    const mm = await api("/mindmap", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: deck.text, max_branches: 5 })
+    });
+    deck.mindMap = mm;
+    deck.nodeProgress = initProgressForMap(mm);
+    save(); renderMindMapView(); toast("Mind Map generated!");
+  } catch (e) { toast("Could not build Mind Map: " + e.message); }
+  finally { busy("mm-gen-busy", false); $("mm-build-missing").disabled = false; }
+};
+
+// Drag-to-pan on Mind Map viewport
+(function setupPan() {
+  const vp = $("mm-viewport");
+  let down = false, sx = 0, sy = 0, sl = 0, st = 0;
+  vp.addEventListener("mousedown", (e) => {
+    if (e.target.closest(".mm-node") || e.target.closest(".mm-edge-pill")) return;
+    down = true; vp.classList.add("dragging");
+    sx = e.pageX; sy = e.pageY; sl = vp.scrollLeft; st = vp.scrollTop;
+  });
+  window.addEventListener("mouseup", () => { down = false; vp.classList.remove("dragging"); });
+  window.addEventListener("mousemove", (e) => {
+    if (!down) return;
+    vp.scrollLeft = sl - (e.pageX - sx);
+    vp.scrollTop = st - (e.pageY - sy);
+  });
+})();
+
+// ------------------------------------------------------------ Modals: Fog-of-War Recall & Socratic Edge
+function closeModal() { show("mm-modal", false); $("mm-modal-body").innerHTML = ""; }
+$("mm-modal").onclick = (e) => { if (e.target.id === "mm-modal") closeModal(); };
+window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+function attachVoiceButton(textarea, container) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  const btn = el("button", "btn sm", "🎙️ Dictate");
+  let rec = null;
+  btn.onclick = () => {
+    if (rec) { rec.stop(); rec = null; btn.textContent = "🎙️ Dictate"; return; }
+    rec = new SR();
+    rec.lang = navigator.language || "en-US";
+    rec.interimResults = false;
+    btn.textContent = "🛑 Listening…";
+    rec.onresult = (ev) => {
+      const transcript = ev.results[0][0].transcript;
+      textarea.value = (textarea.value ? textarea.value + " " : "") + transcript;
+    };
+    rec.onend = () => { rec = null; btn.textContent = "🎙️ Dictate"; };
+    rec.onerror = () => { rec = null; btn.textContent = "🎙️ Dictate"; };
+    rec.start();
+  };
+  container.appendChild(btn);
+}
+
+function renderGradeBox(targetBox, result, referenceText) {
+  targetBox.innerHTML = "";
+  const gbox = el("div", "grade-box " + result.mastery);
+  const titleMap = {
+    green: "🟢 GREEN · Accurate & Complete (+15 pts)",
+    yellow: "🟡 YELLOW · Partially Correct (+5 pts)",
+    red: "🔴 RED · Core Idea Missing"
+  };
+  gbox.appendChild(el("div", "grade-label", titleMap[result.mastery] + (result.offline ? " · Offline check" : "")));
+  gbox.appendChild(el("div", "", result.feedback));
+  if (result.missing_point) {
+    const mp = el("div", "muted", "🎯 Key detail to review: " + result.missing_point);
+    mp.style.fontWeight = "600";
+    gbox.appendChild(mp);
+  }
+  if (referenceText) {
+    const ref = el("div", "ref-box");
+    ref.appendChild(el("small", "", "Unlocked Reference Summary"));
+    ref.appendChild(el("div", "", referenceText));
+    gbox.appendChild(ref);
+  }
+  targetBox.appendChild(gbox);
+}
+
+function openNodeModal(deck, node) {
+  const body = $("mm-modal-body");
+  body.innerHTML = "";
+
+  const head = el("div", "modal-head"), hleft = el("div");
+  hleft.appendChild(el("div", "modal-eyebrow", node.level === 0 ? "Central Topic" : "Fog of War · Active Recall"));
+  hleft.appendChild(el("div", "modal-title", node.title));
+  const close = el("button", "modal-close", "✕"); close.onclick = closeModal;
+  head.appendChild(hleft); head.appendChild(close);
+  body.appendChild(head);
+
+  if (node.level === 0) {
+    const ref = el("div", "ref-box");
+    ref.appendChild(el("small", "", "Overview"));
+    ref.appendChild(el("div", "", node.summary));
+    body.appendChild(ref);
+    show("mm-modal", true);
+    return;
+  }
+
+  const prev = deck.nodeProgress[node.id] || { mastery: "locked" };
+  body.appendChild(el("div", "muted", `Explain everything you remember about “${node.title}” in your own words to unlock and color this node:`));
+
+  const ta = el("textarea", "modal-textarea");
+  ta.placeholder = "Write what this concept means, how it works, or its role in the topic…";
+  ta.value = prev.lastAttempt || "";
+  body.appendChild(ta);
+
+  const actions = el("div", "row");
+  const submit = el("button", "btn primary", "🧠 Grade my recall");
+  const peek = el("button", "btn", "👁️ Peek summary");
+  actions.appendChild(submit);
+  actions.appendChild(peek);
+  attachVoiceButton(ta, actions);
+  body.appendChild(actions);
+
+  const feedbackSlot = el("div");
+  body.appendChild(feedbackSlot);
+
+  if (prev.feedback && prev.mastery !== "locked" && prev.mastery !== "unlocked") {
+    renderGradeBox(feedbackSlot, { mastery: prev.mastery, feedback: prev.feedback, missing_point: prev.missingPoint || "" }, node.summary);
+  }
+
+  submit.onclick = async () => {
+    if (!ta.value.trim()) { toast("Write a brief recall attempt first"); return; }
+    submit.disabled = true; submit.textContent = "Grading recall…";
+    try {
+      const res = await gradeRecallSmart(node.title, node.summary, ta.value);
+      deck.nodeProgress[node.id] = {
+        mastery: res.mastery,
+        lastAttempt: ta.value,
+        feedback: res.feedback,
+        missingPoint: res.missing_point || ""
+      };
+      if (res.mastery === "green") { addPoints(15); toast("+15 pts · Node mastered!"); }
+      else if (res.mastery === "yellow") { addPoints(5); toast("+5 pts · Partially unlocked"); }
+      save(); renderMindMapView();
+      renderGradeBox(feedbackSlot, res, node.summary);
+    } finally {
+      submit.disabled = false; submit.textContent = "🧠 Grade my recall";
+    }
+  };
+
+  peek.onclick = () => {
+    const res = { mastery: "yellow", feedback: "Summary revealed—test yourself again later to turn this branch green!", missing_point: "" };
+    deck.nodeProgress[node.id] = { mastery: "yellow", lastAttempt: ta.value, feedback: res.feedback, missingPoint: "" };
+    save(); renderMindMapView();
+    renderGradeBox(feedbackSlot, res, node.summary);
+  };
+
+  show("mm-modal", true);
+  setTimeout(() => ta.focus(), 60);
+}
+
+async function openSocraticModal(deck, edge) {
+  const body = $("mm-modal-body");
+  body.innerHTML = "";
+
+  const head = el("div", "modal-head"), hleft = el("div");
+  hleft.appendChild(el("div", "modal-eyebrow", "Socratic Connection"));
+  hleft.appendChild(el("div", "modal-title", `${edge.s.title}  ──▶  ${edge.t.title}`));
+  const close = el("button", "modal-close", "✕"); close.onclick = closeModal;
+  head.appendChild(hleft); head.appendChild(close);
+  body.appendChild(head);
+
+  const loading = el("div", "busy");
+  loading.appendChild(el("div", "spin"));
+  loading.appendChild(el("span", "", "Formulating Socratic question…"));
+  body.appendChild(loading);
+  show("mm-modal", true);
+
+  const soc = await socraticSmart(
+    edge.s.title,
+    edge.t.title,
+    `${edge.s.summary} -> ${edge.t.summary}`,
+    edge.relation
+  );
+  loading.remove();
+
+  const qbox = el("div", "socratic-box");
+  qbox.appendChild(el("div", "socratic-q", "“" + soc.question + "”"));
+  if (soc.hint) {
+    const hintEl = el("div", "socratic-hint", "💡 Need a hint?");
+    let shown = false;
+    hintEl.onclick = () => {
+      shown = !shown;
+      hintEl.textContent = shown ? "💡 Hint: " + soc.hint : "💡 Need a hint?";
+    };
+    qbox.appendChild(hintEl);
+  }
+  body.appendChild(qbox);
+
+  const ta = el("textarea", "modal-textarea");
+  ta.placeholder = "Explain the causal or logical relationship between these two concepts…";
+  body.appendChild(ta);
+
+  const actions = el("div", "row");
+  const checkBtn = el("button", "btn primary", "Check my reasoning");
+  actions.appendChild(checkBtn);
+  attachVoiceButton(ta, actions);
+  body.appendChild(actions);
+
+  const feedbackSlot = el("div");
+  body.appendChild(feedbackSlot);
+
+  checkBtn.onclick = async () => {
+    if (!ta.value.trim()) { toast("Write your explanation first"); return; }
+    checkBtn.disabled = true; checkBtn.textContent = "Evaluating link…";
+    try {
+      const ref = `${edge.s.title} (${edge.s.summary}) connects to ${edge.t.title} (${edge.t.summary}).`;
+      const grade = await gradeRecallSmart(`${edge.s.title} -> ${edge.t.title}`, ref, ta.value);
+      if (grade.mastery === "green" || grade.mastery === "yellow") { addPoints(10); toast("+10 pts · Socratic connection!"); }
+      renderGradeBox(feedbackSlot, grade, "");
+    } finally {
+      checkBtn.disabled = false; checkBtn.textContent = "Check my reasoning";
+    }
+  };
+}
 
 // ------------------------------------------------------------ decks
 const DAY = 864e5, INTERVALS = [0, 1, 2, 4, 8, 16];   // Leitner boxes: days until the next review
-const dueCards = (deck) => deck.cards.filter(c => c.due <= Date.now());
+const dueCards = (deck) => (deck.cards || []).filter(c => c.due <= Date.now());
 function renderDecks() {
   const list = $("deck-list"); list.innerHTML = "";
-  if (!memory.decks.length) { list.appendChild(el("div", "empty", "No decks yet. Make one in Create.")); return; }
+  if (!memory.decks.length) { list.appendChild(el("div", "empty", "No decks yet. Make one in Create or click ✨ Add Demo Deck.")); return; }
   memory.decks.forEach(deck => {
     const row = el("div", "deck"), info = el("div");
     info.appendChild(el("div", "name", deck.name));
     const meta = el("div", "meta");
-    const due = dueCards(deck).length, learned = deck.cards.filter(c => c.box >= 3).length;
+    const cards = deck.cards || [];
+    const due = dueCards(deck).length, learned = cards.filter(c => c.box >= 3).length;
     meta.appendChild(el("span", due ? "due" : "", due ? `${due} due now` : "nothing due"));
-    meta.appendChild(document.createTextNode(` · ${deck.cards.length} cards · ${learned} learned`));
+    meta.appendChild(document.createTextNode(` · ${cards.length} cards · ${learned} learned`));
+    if (deck.mindMap && deck.mindMap.nodes) {
+      const totalB = deck.mindMap.nodes.filter(n => n.level > 0).length;
+      const mast = Object.entries(deck.nodeProgress || {}).filter(([id, p]) => id !== "root" && p.mastery === "green").length;
+      meta.appendChild(document.createTextNode(` · 🧠 map (${mast}/${totalB} mastered)`));
+    }
     info.appendChild(meta); row.appendChild(info);
+
     const buttons = el("div", "row");
-    const p = el("button", "btn primary", due ? "Practise" : "Practise all"); p.onclick = () => { startSession(deck.id, !due); go("practise"); };
+    if (deck.mindMap || deck.text) {
+      const m = el("button", "btn soft", deck.mindMap ? "🧠 Mind Map" : "+ Build Map");
+      m.onclick = () => { activeMapDeckId = deck.id; go("mindmap"); };
+      buttons.appendChild(m);
+    }
+    if (cards.length) {
+      const p = el("button", "btn primary", due ? "Practise" : "Practise all");
+      p.onclick = () => { startSession(deck.id, !due); go("practise"); };
+      buttons.appendChild(p);
+    }
     const x = el("button", "btn", "Export"); x.onclick = () => exportDeck(deck);
     const d = el("button", "btn", "Delete"); d.onclick = () => { if (confirm(`Delete “${deck.name}”?`)) { memory.decks = memory.decks.filter(k => k !== deck); save(); renderDecks(); } };
-    [p, x, d].forEach(b => buttons.appendChild(b)); row.appendChild(buttons); list.appendChild(row);
+    [x, d].forEach(b => buttons.appendChild(b));
+    row.appendChild(buttons); list.appendChild(row);
   });
 }
+$("load-demo-deck").onclick = () => { ensureDemoDeck(); renderDecks(); toast("Demo deck added"); };
+
 function exportDeck(deck) {
-  const data = { recallme: 1, name: deck.name, cards: deck.cards.map(({ type, question, answer, options, explanation }) => ({ type, question, answer, options, explanation })) };
+  const data = {
+    recallme: 1,
+    name: deck.name,
+    text: deck.text || "",
+    mindMap: deck.mindMap || null,
+    cards: (deck.cards || []).map(({ type, question, answer, options, explanation }) => ({ type, question, answer, options, explanation }))
+  };
   const a = el("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
   a.download = deck.name.replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-") + ".recallme.json"; a.click();
 }
@@ -341,9 +1087,16 @@ $("import").onchange = async (e) => {
   const file = e.target.files[0]; if (!file) return;
   try {
     const data = JSON.parse(await file.text());
-    if (!Array.isArray(data.cards)) throw new Error();
-    memory.decks.unshift({ id: Date.now().toString(36), name: data.name || file.name, created: Date.now(),
-                           cards: data.cards.map((c, i) => ({ ...c, options: c.options || [], id: i, box: 0, due: 0 })) });
+    if (!Array.isArray(data.cards) && !data.mindMap) throw new Error();
+    memory.decks.unshift({
+      id: Date.now().toString(36),
+      name: data.name || file.name,
+      created: Date.now(),
+      text: data.text || "",
+      mindMap: data.mindMap || null,
+      nodeProgress: data.mindMap ? initProgressForMap(data.mindMap) : {},
+      cards: (data.cards || []).map((c, i) => ({ ...c, options: c.options || [], id: i, box: 0, due: 0 }))
+    });
     save(); renderDecks(); toast("Deck imported");
   } catch (err) { toast("Not a ReCaLLMe deck file"); }
   e.target.value = "";
@@ -354,7 +1107,7 @@ let session = null;
 function startSession(deckId, all = false) {
   const decks = deckId ? memory.decks.filter(d => d.id === deckId) : memory.decks;
   let queue = [];
-  decks.forEach(deck => (all ? deck.cards : dueCards(deck)).forEach(card => queue.push({ deck, card })));
+  decks.forEach(deck => (all ? (deck.cards || []) : dueCards(deck)).forEach(card => queue.push({ deck, card })));
   queue.sort(() => Math.random() - 0.5);
   session = { queue, done: 0, correct: 0, points: 0, total: queue.length };
   renderStudy();
