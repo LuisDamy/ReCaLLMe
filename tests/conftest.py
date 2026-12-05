@@ -34,7 +34,7 @@ fake.requests = []
 @fake.get("/v1/models")
 def models():
     return {"object": "list", "data": [{"id": m, "object": "model", "owned_by": "test"}
-                                       for m in ("qwen3-vl:4b", "qwen3:4b")]}
+                                       for m in ("qwen3-vl:4b-instruct", "qwen3:4b")]}
 
 
 @fake.post("/v1/chat/completions")

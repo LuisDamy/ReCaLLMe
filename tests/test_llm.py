@@ -26,7 +26,7 @@ def test_read_text_file_needs_no_model():
 def test_read_image_uses_vision_model_and_cleans_output():
     text = read_file("notes.png", (SAMPLES / "notes.png").read_bytes())
     assert text == FAKE_TRANSCRIPTION  # <think> block removed
-    assert sent_an_image() and fake.requests[-1]["model"] == "qwen3-vl:4b"
+    assert sent_an_image() and fake.requests[-1]["model"] == "qwen3-vl:4b-instruct"
 
 
 def test_read_pdf_with_text_layer_needs_no_model():
