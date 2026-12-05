@@ -32,9 +32,11 @@ def health():
 
 
 @app.post("/read")
-async def read(file: UploadFile = File(...)):
+def read(file: UploadFile = File(...)):
+    # A plain "def" (not "async def"): FastAPI runs it in a worker thread, so a slow
+    # vision-model call does not block the other requests.
     try:
-        text = read_file(file.filename or "", await file.read())
+        text = read_file(file.filename or "", file.file.read())
     except ValueError as error:
         raise HTTPException(400, str(error))
     return {"text": text}
