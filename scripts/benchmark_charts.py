@@ -34,12 +34,19 @@ plt.rcParams.update({
 })
 
 
+SKIPPED = []  # runs where every file failed: a setup problem (e.g. models not installed), not a measurement
+
+
 def load_latest() -> list[dict]:
     """The latest result file for each machine name."""
     latest = {}
     for path in sorted(RESULTS.glob("*.json")):
         report = json.loads(path.read_text())
         report["_file"] = path.name
+        if not report["summary"]["ok"]:
+            first = next((r["error"] for r in report["runs"] if r["error"]), "no file ran")
+            SKIPPED.append((report["machine"]["name"], path.name, first))
+            continue
         name = report["machine"]["name"]
         if name not in latest or report["date"] > latest[name]["date"]:
             latest[name] = report
@@ -268,6 +275,15 @@ def write_summary(reports):
                      f"| {s['ok']}/{s['files']} | {s['cards']}/{s['cards_requested']} | {s['ram_peak_gb']} GB "
                      f"| {s['cpu_avg_pct']}% | {load.get('text_model_load_s', '-')} s / {load.get('vision_model_load_s', '-')} s "
                      f"| {gpu} |")
+    if SKIPPED:
+        lines += ["", "Not in the charts: every file failed, so these runs measure a setup problem, not the machine.", ""]
+        lines += [f"- **{name}** (`{file}`): {error}" for name, file, error in SKIPPED]
+    excluded = [(r["machine"]["name"], x) for r in reports for x in r.get("excluded", [])]
+    if excluded:
+        lines += ["", "Files removed from these results after the run:", ""]
+        lines += [f"- **{name}**: `{x['file']}`, {x['reason']} (was {x['original']['total_s']} s, "
+                  f"{x['original']['cards']} cards{', ' + x['original']['error'] if x['original']['error'] else ''})"
+                  for name, x in excluded]
     lines += ["", "## Charts", ""]
     for chart in sorted(CHARTS.glob("*.png")):
         lines += [f"![{chart.stem}](charts/{chart.name})", ""]
@@ -287,6 +303,8 @@ def write_summary(reports):
 
 def main():
     reports = load_latest()
+    for name, file, error in SKIPPED:
+        print(f"  skipped {name} ({file}): every file failed: {error}")
     if not reports:
         sys.exit("No results yet: run  python scripts/benchmark.py --name \"<this machine>\"  first.")
     print(f"{len(reports)} machine(s): " + ", ".join(r["machine"]["name"] for r in reports))

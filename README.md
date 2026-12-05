@@ -3,10 +3,14 @@
 Turn a photo of your notes, a textbook page or a whiteboard into flashcards and quizzes,
 with open models that run on **your own machine**. Your notes never leave your laptop.
 
-Open **http://localhost:8000** once it runs: upload a photo of your notes (or pick a
-sample), check the text the model read, generate cards, then practise them with points,
-a daily streak and spaced repetition. On a phone on the same Wi-Fi, open
-`http://<your-laptop-ip>:8000` and take the photo with the phone camera.
+Two ways to study, both talking to the same local service:
+
+- **Web app**: open **http://localhost:8000**. Upload a photo of your notes (or pick a
+  sample), check the text the model read, generate cards, then practise them with points,
+  a daily streak and spaced repetition.
+- **Mobile app** (`mobile/`, Expo / React Native): scan notes with the phone camera, turn
+  them into an **interactive mind map** with "fog of war" active recall and Socratic
+  questions, plus flashcards and quizzes. Runs on a phone with Expo Go or in the browser.
 
 ```
  📷 photo / 📄 PDF / ✏️ text
@@ -26,9 +30,27 @@ a daily streak and spaced repetition. On a phone on the same Wi-Fi, open
    └────────────────────────────────────────────────────────────────────┘
 ```
 
-## Run it
+## Quick start
 
-You need Docker. Pick your machine:
+```bash
+make install        # once: Python packages in .venv + the mobile app's npm packages
+make mac            # terminal 1: the backend (or: make nvidia / make cpu, see below)
+make mobile-web     # terminal 2: the mobile app in the browser  (or: make mobile for a phone)
+```
+
+Then open http://localhost:8000 for the web app. `make help` lists every command.
+
+| You need | For |
+|---|---|
+| Docker | the backend |
+| [Ollama](https://ollama.com) | on a Mac only: runs the models on the Apple GPU |
+| Python 3.10+ | `make install`, benchmark, charts, tests |
+| Node.js 18+ and npm | the mobile app |
+| [Expo Go](https://expo.dev/go) on your phone | only to run the mobile app on a phone |
+
+## Run the backend
+
+Pick your machine:
 
 | Machine | Command | What runs where |
 |---|---|---|
@@ -44,7 +66,35 @@ The first start downloads the two models (about 6 GB in total). Copy the setting
 once with `cp .env.example .env` (optional: without it the defaults are used). With Docker profiles this
 happens inside the `ollama` container; follow it with `docker compose logs -f`.
 
-No `make`? Use the commands at the top of `docker-compose.yml`.
+No `make` (e.g. Windows)? Use the commands at the top of `docker-compose.yml`.
+`make stop` stops the containers.
+
+## Run the mobile app
+
+The app lives in `mobile/` (Expo SDK 52, React Native). Start the backend first.
+
+| Where | Command | Then |
+|---|---|---|
+| **In the browser** | `make mobile-web` | it opens in the browser and talks to `http://localhost:8000` |
+| **On a phone** | `make mobile` | scan the QR code with Expo Go (phone and laptop on the same Wi-Fi). In the app, tap the status pill at the top right and set the server to the address `make mobile` prints, e.g. `http://192.168.1.23:8000` |
+
+Without `make` (Windows PowerShell): `cd mobile`, `npm install`, then `npm run web` or
+`npm start`. Find the laptop's address with `ipconfig` (Windows) or `make ip`.
+
+| Screen | What it does | Endpoint |
+|---|---|---|
+| **Capture** | camera, photo library, PDF, .md or .txt | `POST /read` |
+| **Mind map** | the notes as a map of concepts, laid out without overlaps | `POST /mindmap` |
+| **Fog of war** | branches start locked 🔒; explain a concept from memory to unlock it, graded 🟢 / 🟡 / 🔴 with feedback | `POST /grade-recall` |
+| **Socratic links** | tap a `?` on a connection for a question that links the two concepts | `POST /socratic` |
+| **Cards** | flashcards (Again / Hard / Good / Easy) and multiple choice | `POST /generate` |
+
+Study packs are saved on the phone (`AsyncStorage`), so you can keep studying in airplane
+mode: without the server, recall answers are checked offline by keyword matching.
+
+Phone can't connect? Both devices must be on the same Wi-Fi (guest and university networks
+often block device-to-device traffic: use a phone hotspot), and the laptop's firewall must
+allow port 8000.
 
 ## The app
 
@@ -106,6 +156,12 @@ curl -H 'Content-Type: application/json' \
 | `GET /health` | | is the model server reachable, are the models there |
 | `POST /read` | a file: image (jpg, png, webp, heic…), pdf, txt, md | `{"text": "..."}` |
 | `POST /generate` | `{"text": "...", "count": 10}` | `{"cards": [...]}` |
+| `POST /mindmap` | `{"text": "...", "max_branches": 5}` | `{"topic", "nodes": [...], "edges": [...]}` |
+| `POST /grade-recall` | `{"concept", "reference_summary", "student_answer"}` | `{"mastery": "green"\|"yellow"\|"red", "feedback", "missing_point"}` |
+| `POST /socratic` | `{"concept_a", "concept_b", "context"}` | `{"question", "hint"}` |
+
+The API allows requests from any origin (CORS), so the mobile app can call it from Expo
+web or from a phone.
 
 ### Insomnia
 
@@ -175,13 +231,13 @@ Run it **on the host**, with the model server running (inside Docker you would m
 the container, not the machine):
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-bench.txt
-python scripts/benchmark.py --name "MacBook Pro M1 Pro 32GB"   # all files in samples/
-python scripts/benchmark_charts.py                             # charts for every machine
+make install-py                               # once
+make bench NAME="MacBook Pro M1 Pro 32GB"     # all files in samples/
+make charts                                   # charts for every machine
 ```
 
-With `make`: `make bench NAME="MacBook Pro M1 Pro 32GB"` then `make charts`.
+Without `make`: `python3 -m venv .venv`, activate it, `pip install -r requirements-bench.txt`,
+then `python scripts/benchmark.py --name "..."` and `python scripts/benchmark_charts.py`.
 
 | Step | What it records |
 |---|---|
@@ -209,6 +265,53 @@ Options: `--files <file> ...` to run only some files, `--count 10` cards per fil
 On a Mac the GPU load itself is not measured (it needs `sudo powermetrics`); the
 "Models on GPU" column in the summary shows how much of each model Ollama put on the GPU.
 
+### Simulate smaller laptops (8 GB, 16 GB)
+
+We don't all have small laptops, so the benchmark can run against **simulated** ones:
+Ollama in a container with its memory and CPU capped, running the models on the CPU.
+
+```bash
+make sim8                     # start a simulated 8 GB laptop (first time: downloads the models)
+docker compose logs -f ollama-sim8          # wait for "models ready", then Ctrl+C
+make bench-sim8 MODELS=4b     # the default two models
+make bench-sim8 MODELS=2b     # one small model (qwen3-vl:2b-instruct) for both steps
+make sim16 && make bench-sim16 MODELS=4b    # same for 16 GB
+make sim-stop
+make charts && make tiers     # compare everything
+```
+
+| Simulated laptop | Memory for Ollama | Cores | Port |
+|---|---|---|---|
+| 8 GB | 5 GB (8 minus ~3 GB for OS, browser and app) | 4 | 11435 |
+| 16 GB | 13 GB | 4 | 11436 |
+
+What it measures and what it doesn't:
+
+- ✅ **Whether it fits.** The memory cap is real: if the models need more, the container
+  fails and the benchmark records the error (a real laptop would swap heavily instead).
+- ✅ **Card and transcription quality**, which is the same on every machine for a given model.
+- ✅ **Speed of a CPU-only laptop** with that many cores (compare it with a real one, e.g.
+  the Windows CPU 16 GB results).
+- ❌ **Not the speed of an 8 GB Mac or a laptop with a GPU**: the simulation has no GPU.
+
+The simulated laptops use small-machine Ollama settings (8k context, KV cache q8_0, one
+model loaded at a time, one request at a time). Runs use 5 files (`--quick`); add `FULL=1`
+for all 16. Before running, quit the Ollama app and other heavy apps, and give Docker
+Desktop enough memory (Settings → Resources: 8 GB for `sim8`, 16 GB for `sim16`).
+Change the cores with `SIM_CPUS=8`.
+
+### Which laptops can run it? (estimate, no new run)
+
+`make tiers` reads the model memory each benchmark run recorded (`ollama ps`) and checks
+it against 8, 16, 24 and 32 GB laptops, keeping ~3 GB for the OS, browser and app. It
+writes `benchmarks/TIERS.md` and `benchmarks/charts/07-memory-fit.png`. It estimates
+whether it fits, not speed.
+
+From our first runs: the same two 4B models took **6.9 GB** with one Ollama setup and
+**15.7 GB** with another (a longer default context window), which is the difference
+between fitting a 16 GB laptop and swapping on it. Benchmark runs now also record each
+model's context length and the swap used.
+
 ## Code
 
 ```
@@ -216,14 +319,17 @@ llm/config.py     settings from environment variables
 llm/cache.py      disk cache: the same file or text is processed once
 llm/read.py       step 1: image / PDF / text -> text
 llm/generate.py   step 2: text -> cards (JSON schema, validation, dedupe)
-llm/api.py        HTTP API: /health, /read, /generate, /api/samples, and the web app
-web/index.html    the study app (one file, no build step)
+llm/mindmap.py    mind map, recall grading and Socratic questions (mobile app)
+llm/api.py        HTTP API: /health, /read, /generate, /mindmap, /grade-recall, /socratic, the web app
+web/index.html    the web study app (one file, no build step)
+mobile/           the mobile app (Expo / React Native), see mobile/README.md
 scripts/try_llm.py  run both steps on one file from the terminal
 scripts/benchmark.py         measure this machine on all samples
 scripts/benchmark_charts.py  charts + summary comparing all machines
+scripts/estimate_tiers.py    which RAM sizes fit each measured setup
 benchmarks/       results (one file per machine run), charts and SUMMARY.md
 samples/          example inputs
 tests/            tests with a fake model server (no GPU needed): make test
 ```
 
-Run the tests without Docker: `pip install -r requirements.txt pytest httpx && make test`.
+Run the tests without Docker: `make install-py && make test`.
