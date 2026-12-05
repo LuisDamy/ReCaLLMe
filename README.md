@@ -3,8 +3,10 @@
 Turn a photo of your notes, a textbook page or a whiteboard into flashcards and quizzes,
 with open models that run on **your own machine**. Your notes never leave your laptop.
 
-This repo is the **LLM part**: it reads notes and generates study cards. The study app
-(spaced repetition, points, sharing) will be built on top of it.
+Open **http://localhost:8000** once it runs: upload a photo of your notes (or pick a
+sample), check the text the model read, generate cards, then practise them with points,
+a daily streak and spaced repetition. On a phone on the same Wi-Fi, open
+`http://<your-laptop-ip>:8000` and take the photo with the phone camera.
 
 ```
  📷 photo / 📄 PDF / ✏️ text
@@ -44,7 +46,22 @@ happens inside the `ollama` container; follow it with `docker compose logs -f`.
 
 No `make`? Use the commands at the top of `docker-compose.yml`.
 
-## Try it
+## The app
+
+| Step | What happens |
+|---|---|
+| **1. Your notes** | drop a photo, PDF or text file, take a photo on a phone, paste text, or click a sample |
+| **2. Check the text** | the text the vision model read, editable: fix mistakes before making cards |
+| **3. Make the cards** | choose how many; the deck is saved in the browser |
+| **Practise** | flashcards (Again / Good / Easy) and multiple choice with explanations |
+| **Decks** | cards due today, export a deck as a file to share it, import a classmate's deck |
+
+Spaced repetition uses Leitner boxes: a card you know comes back after 1, 2, 4, 8, then
+16 days; a card you miss comes back in the same session. Correct answers earn points,
+and studying every day keeps the streak. Everything stays in the browser
+(`localStorage`): nothing is sent anywhere except to your own model server.
+
+## Try it from the terminal
 
 With the service running, in another terminal:
 
@@ -199,7 +216,8 @@ llm/config.py     settings from environment variables
 llm/cache.py      disk cache: the same file or text is processed once
 llm/read.py       step 1: image / PDF / text -> text
 llm/generate.py   step 2: text -> cards (JSON schema, validation, dedupe)
-llm/api.py        HTTP API: /health, /read, /generate
+llm/api.py        HTTP API: /health, /read, /generate, /api/samples, and the web app
+web/index.html    the study app (one file, no build step)
 scripts/try_llm.py  run both steps on one file from the terminal
 scripts/benchmark.py         measure this machine on all samples
 scripts/benchmark_charts.py  charts + summary comparing all machines

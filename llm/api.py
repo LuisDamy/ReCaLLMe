@@ -1,10 +1,16 @@
-"""A small HTTP API around the two LLM steps. The web app will use it later.
+"""The HTTP API around the two LLM steps, plus the study web app.
 
-    GET  /health    is the model server reachable, and are the models there?
-    POST /read      file upload  -> {"text": ...}
-    POST /generate  {"text", "count"} -> {"cards": [...]}
+    GET  /              the web app (web/index.html)
+    GET  /health        is the model server reachable, and are the models there?
+    POST /read          file upload  -> {"text": ...}
+    POST /generate      {"text", "count"} -> {"cards": [...]}
+    GET  /api/samples   the files in samples/, to try the app without uploading
+    GET  /samples/...   one sample file
 """
+from pathlib import Path
+
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import config
@@ -47,3 +53,21 @@ def generate(request: GenerateRequest):
     if not request.text.strip():
         raise HTTPException(400, "The text is empty.")
     return {"cards": generate_cards(request.text, request.count)}
+
+
+# ---------------------------------------------------------------- web app and samples
+ROOT = Path(__file__).resolve().parent.parent
+SAMPLES = ROOT / "samples"
+SAMPLE_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".pdf", ".txt", ".md"}
+
+
+@app.get("/api/samples")
+def samples():
+    files = sorted(p for p in SAMPLES.rglob("*") if p.is_file() and p.suffix.lower() in SAMPLE_TYPES)
+    return {"samples": [{"path": str(p.relative_to(SAMPLES)), "folder": p.parent.name,
+                         "kb": round(p.stat().st_size / 1024)} for p in files]}
+
+
+if SAMPLES.is_dir():
+    app.mount("/samples", StaticFiles(directory=SAMPLES), name="samples")
+app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")  # last: catches the rest
