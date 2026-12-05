@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReCaLLMe: study from your own notes</title>
+<style>
+  :root {
+    --paper: #f6f3ec; --card: #ffffff; --ink: #1c1a16; --ink-2: #6b665c; --line: #e4dfd3;
+    --accent: #3d3ad6; --accent-soft: #ecebfd; --good: #0b8a3e; --good-soft: #e4f5ea;
+    --bad: #c4302b; --bad-soft: #fbe9e8; --warn: #b26a00; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); min-height: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line);
+           background: var(--card); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+  .logo b { color: var(--accent); }
+  nav { display: flex; gap: 4px; }
+  nav button { border: 0; background: none; padding: 8px 14px; border-radius: 999px; cursor: pointer; color: var(--ink-2); }
+  nav button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .stats { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 14px; color: var(--ink-2); }
+  .stats strong { color: var(--ink); }
+  .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--line); }
+  .pill.ok { background: var(--good-soft); color: var(--good); }
+  .pill.bad { background: var(--bad-soft); color: var(--bad); }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 20px 60px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); margin: 28px 0 10px; }
+  h2 .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+          background: var(--ink); color: var(--paper); font-size: 12px; margin-right: 8px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .drop { display: block; border: 2px dashed var(--line); border-radius: var(--radius); padding: 26px; text-align: center; cursor: pointer;
+          background: var(--card); transition: border-color .15s, background .15s; }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop small { color: var(--ink-2); display: block; margin-top: 4px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn { border: 1px solid var(--line); background: var(--card); padding: 9px 16px; border-radius: 10px; cursor: pointer; }
+  .btn:hover { border-color: var(--ink-2); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { font-size: 13px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip .k { color: var(--ink-2); }
+  .muted { color: var(--ink-2); font-size: 14px; }
+  textarea { width: 100%; min-height: 220px; border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+             font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; background: #fffdf8; resize: vertical; }
+  input[type=text], select { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; background: var(--card); }
+  .preview { max-height: 260px; max-width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; margin: 12px auto 0; }
+  .busy { display: flex; align-items: center; gap: 10px; color: var(--accent); font-weight: 600; margin-top: 12px; }
+  .spin { width: 18px; height: 18px; border: 3px solid var(--accent-soft); border-top-color: var(--accent);
+          border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error { background: var(--bad-soft); color: var(--bad); padding: 10px 14px; border-radius: 10px; margin-top: 12px; }
+  .cards { display: grid; gap: 10px; margin-top: 12px; }
+  .qa { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .qa .t { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); font-weight: 700; }
+  .qa .q { font-weight: 600; margin: 2px 0 4px; }
+  .qa .a { color: var(--ink-2); font-size: 14px; }
+  .deck { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line);
+          border-radius: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+  .deck .name { font-weight: 700; }
+  .deck .meta { color: var(--ink-2); font-size: 13px; }
+  .deck .row { margin-left: auto; }
+  .due { color: var(--accent); font-weight: 600; }
+  /* practice */
+  .study { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 28px; min-height: 320px;
+           display: flex; flex-direction: column; gap: 16px; }
+  .progress { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .progress div { height: 100%; background: var(--accent); transition: width .3s; }
+  .question { font-size: 22px; font-weight: 700; line-height: 1.35; }
+  .answer { font-size: 18px; padding: 14px 16px; background: var(--accent-soft); border-radius: 12px; }
+  .explain { color: var(--ink-2); font-size: 15px; }
+  .options { display: grid; gap: 8px; }
+  .option { text-align: left; padding: 12px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer; }
+  .option:hover:not(:disabled) { border-color: var(--accent); }
+  .option.right { border-color: var(--good); background: var(--good-soft); }
+  .option.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .option:disabled { cursor: default; }
+  .grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: auto; }
+  .grades .btn { padding: 12px; }
+  .grades small { display: block; color: var(--ink-2); font-size: 12px; }
+  .grades .btn.primary small { color: rgba(255,255,255,.85); }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper);
+           padding: 10px 18px; border-radius: 999px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .empty { text-align: center; padding: 40px 10px; color: var(--ink-2); }
+  .hidden { display: none !important; }
+  @media (max-width: 600px) { .question { font-size: 19px; } .study { padding: 18px; } header { gap: 10px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Re<b>CaLLM</b>e</div>
+  <nav>
+    <button data-view="create" class="on">Create</button>
+    <button data-view="decks">Decks</button>
+    <button data-view="practise">Practise</button>
+  </nav>
+  <div class="stats">
+    <span>⭐ <strong id="points">0</strong> pts</span>
+    <span>🔥 <strong id="streak">0</strong> day streak</span>
+    <span id="server" class="pill">checking models…</span>
+  </div>
+</header>
+
+<main>
+  <!-- ======================= CREATE ======================= -->
+  <section id="view-create">
+    <h2><span class="n">1</span>Your notes</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/*,.heic,.pdf,.txt,.md" hidden>
+      <strong>📷 Drop a photo of your notes, a PDF or a text file</strong>
+      <small>or click to choose · on a phone you can take a photo</small>
+    </label>
+    <div class="chips" id="samples"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="paste">✏️ Paste text instead</button></div>
+    <img id="preview" class="preview hidden" alt="">
+    <div id="read-busy" class="busy hidden"><div class="spin"></div><span>Reading your notes… <span class="timer"></span></span></div>
+    <div id="read-error" class="error hidden"></div>
+
+    <div id="step-text" class="hidden">
+      <h2><span class="n">2</span>Check the text <span class="muted" id="read-time"></span></h2>
+      <p class="muted" style="margin-top:-4px">The model read this from your notes. Fix anything it got wrong: the cards are made from this text.</p>
+      <textarea id="text" spellcheck="false"></textarea>
+
+      <h2><span class="n">3</span>Make the cards</h2>
+      <div class="row">
+        <input type="text" id="deck-name" placeholder="Deck name" style="flex:1;min-width:180px">
+        <select id="count">
+          <option value="5">5 cards</option><option value="10" selected>10 cards</option>
+          <option value="15">15 cards</option><option value="20">20 cards</option>
+        </select>
+        <button class="btn primary" id="generate">Generate cards</button>
+      </div>
+      <div id="gen-busy" class="busy hidden"><div class="spin"></div><span>Writing your cards… <span class="timer"></span></span></div>
+      <div id="gen-error" class="error hidden"></div>
+      <div id="result" class="hidden">
+        <p class="muted" id="gen-info"></p>
+        <div class="row"><button class="btn primary" id="practise-new">Practise this deck →</button></div>
+        <div class="cards" id="card-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= DECKS ======================= -->
+  <section id="view-decks" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Your decks</h2>
+      <div class="row">
+        <label class="btn">⬆️ Import deck<input type="file" id="import" accept=".json" hidden></label>
+      </div>
+    </div>
+    <p class="muted">Decks are stored only in this browser. Export one to share it with a classmate.</p>
+    <div id="deck-list"></div>
+  </section>
+
+  <!-- ======================= PRACTISE ======================= -->
+  <section id="view-practise" class="hidden">
+    <div id="study" class="study"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ------------------------------------------------------------ storage (this browser only)
+const STORE = "recallme-v1";
+let memory = { decks: [], points: 0, streak: 0, lastDay: null };
+function load() { try { const s = localStorage.getItem(STORE); if (s) memory = { ...memory, ...JSON.parse(s) }; } catch (e) {} }
+function save() { try { localStorage.setItem(STORE, JSON.stringify(memory)); } catch (e) {} renderStats(); }
+load();
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 1600); }
+function show(id, on = true) { $(id).classList.toggle("hidden", !on); }
+
+// ------------------------------------------------------------ navigation
+function go(view) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+  ["create", "decks", "practise"].forEach(v => show("view-" + v, v === view));
+  if (view === "decks") renderDecks();
+  if (view === "practise" && !session) startSession(null);
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.view));
+
+// ------------------------------------------------------------ points and streak
+function today() { return new Date().toISOString().slice(0, 10); }
+function addPoints(n) {
+  memory.points += n;
+  const t = today();
+  if (memory.lastDay !== t) {
+    const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    memory.streak = memory.lastDay === yesterday ? memory.streak + 1 : 1;
+    memory.lastDay = t;
+  }
+  save();
+}
+function renderStats() { $("points").textContent = memory.points; $("streak").textContent = memory.lastDay ? memory.streak : 0; }
+renderStats();
+
+// ------------------------------------------------------------ server status
+async function checkServer() {
+  const pill = $("server");
+  try {
+    const r = await fetch("/health"); const h = await r.json();
+    if (r.ok && h.ok) { pill.className = "pill ok"; pill.textContent = "models ready"; }
+    else { pill.className = "pill bad"; pill.textContent = h.missing ? "missing: " + h.missing.join(", ") : "model server offline"; }
+  } catch (e) { pill.className = "pill bad"; pill.textContent = "service offline"; }
+}
+checkServer();
+
+// ------------------------------------------------------------ timers for slow steps
+function busy(id, on) {
+  show(id, on);
+  const box = $(id), span = box.querySelector(".timer");
+  clearInterval(box._t);
+  if (on) { const start = Date.now(); span.textContent = "0 s"; box._t = setInterval(() => span.textContent = Math.round((Date.now() - start) / 1000) + " s", 500); }
+}
+async function api(url, options) {
+  const r = await fetch(url, options);
+  let body = {}; try { body = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : `Error ${r.status}`);
+  return body;
+}
+
+// ------------------------------------------------------------ step 1: read
+let sourceName = "";
+async function readFile(file) {
+  sourceName = file.name.replace(/\.[^.]+$/, "").replace(/^\d+-/, "").replace(/[-_]+/g, " ");
+  show("read-error", false); show("step-text", false); show("result", false);
+  const img = $("preview");
+  if (file.type.startsWith("image/") && !/heic|heif/i.test(file.type)) { img.src = URL.createObjectURL(file); show("preview"); } else show("preview", false);
+  busy("read-busy", true);
+  const start = Date.now();
+  try {
+    const form = new FormData(); form.append("file", file, file.name);
+    const { text } = await api("/read", { method: "POST", body: form });
+    showText(text, `read in ${((Date.now() - start) / 1000).toFixed(1)} s`);
+  } catch (e) { $("read-error").textContent = "Could not read the file: " + e.message; show("read-error"); }
+  finally { busy("read-busy", false); }
+}
+function showText(text, info) {
+  $("text").value = text; $("read-time").textContent = info || "";
+  $("deck-name").value = sourceName ? sourceName[0].toUpperCase() + sourceName.slice(1) : "";
+  show("step-text"); $("step-text").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("file").onchange = (e) => e.target.files[0] && readFile(e.target.files[0]);
+const drop = $("drop");
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]); };
+$("paste").onclick = () => { sourceName = ""; show("preview", false); showText("", "paste or type your notes"); $("text").focus(); };
+
+async function loadSamples() {
+  try {
+    const { samples } = await api("/api/samples");
+    const box = $("samples");
+    if (!samples.length) return;
+    box.appendChild(el("span", "muted", "Or try a sample:"));
+    samples.forEach(s => {
+      const chip = el("button", "chip");
+      chip.appendChild(document.createTextNode(s.path.split("/").pop() + " "));
+      chip.appendChild(el("span", "k", s.folder));
+      chip.onclick = async () => {
+        const r = await fetch("/samples/" + s.path.split("/").map(encodeURIComponent).join("/"));
+        const blob = await r.blob();
+        readFile(new File([blob], s.path.split("/").pop(), { type: blob.type }));
+      };
+      box.appendChild(chip);
+    });
+  } catch (e) {}
+}
+loadSamples();
+
+// ------------------------------------------------------------ step 2-3: generate
+let lastDeckId = null;
+$("generate").onclick = async () => {
+  const text = $("text").value.trim();
+  if (!text) { toast("The text is empty"); return; }
+  show("gen-error", false); show("result", false); $("generate").disabled = true;
+  busy("gen-busy", true);
+  const start = Date.now(), count = +$("count").value;
+  try {
+    const { cards } = await api("/generate", { method: "POST", headers: { "Content-Type": "application/json" },
+                                                body: JSON.stringify({ text, count }) });
+    if (!cards.length) throw new Error("the model gave no usable cards. Try again or shorten the text.");
+    const deck = { id: Date.now().toString(36), name: $("deck-name").value.trim() || "My notes",
+                   created: Date.now(), cards: cards.map((c, i) => ({ ...c, id: i, box: 0, due: 0 })) };
+    memory.decks.unshift(deck); save(); lastDeckId = deck.id;
+    const seconds = ((Date.now() - start) / 1000).toFixed(1);
+    $("gen-info").textContent = `${cards.length} of ${count} cards in ${seconds} s · saved as “${deck.name}”`;
+    renderCardList(cards); show("result");
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { $("gen-error").textContent = "Could not make the cards: " + e.message; show("gen-error"); }
+  finally { busy("gen-busy", false); $("generate").disabled = false; }
+};
+function renderCardList(cards) {
+  const list = $("card-list"); list.innerHTML = "";
+  cards.forEach(c => {
+    const box = el("div", "qa");
+    box.appendChild(el("div", "t", c.type === "mcq" ? "multiple choice" : "flashcard"));
+    box.appendChild(el("div", "q", c.question));
+    box.appendChild(el("div", "a", c.type === "mcq" ? "✓ " + c.answer + "   ·   " + c.options.filter(o => o !== c.answer).join(" · ") : c.answer));
+    list.appendChild(box);
+  });
+}
+$("practise-new").onclick = () => { startSession(lastDeckId); go("practise"); };
+
+// ------------------------------------------------------------ decks
+const DAY = 864e5, INTERVALS = [0, 1, 2, 4, 8, 16];   // Leitner boxes: days until the next review
+const dueCards = (deck) => deck.cards.filter(c => c.due <= Date.now());
+function renderDecks() {
+  const list = $("deck-list"); list.innerHTML = "";
+  if (!memory.decks.length) { list.appendChild(el("div", "empty", "No decks yet. Make one in Create.")); return; }
+  memory.decks.forEach(deck => {
+    const row = el("div", "deck"), info = el("div");
+    info.appendChild(el("div", "name", deck.name));
+    const meta = el("div", "meta");
+    const due = dueCards(deck).length, learned = deck.cards.filter(c => c.box >= 3).length;
+    meta.appendChild(el("span", due ? "due" : "", due ? `${due} due now` : "nothing due"));
+    meta.appendChild(document.createTextNode(` · ${deck.cards.length} cards · ${learned} learned`));
+    info.appendChild(meta); row.appendChild(info);
+    const buttons = el("div", "row");
+    const p = el("button", "btn primary", due ? "Practise" : "Practise all"); p.onclick = () => { startSession(deck.id, !due); go("practise"); };
+    const x = el("button", "btn", "Export"); x.onclick = () => exportDeck(deck);
+    const d = el("button", "btn", "Delete"); d.onclick = () => { if (confirm(`Delete “${deck.name}”?`)) { memory.decks = memory.decks.filter(k => k !== deck); save(); renderDecks(); } };
+    [p, x, d].forEach(b => buttons.appendChild(b)); row.appendChild(buttons); list.appendChild(row);
+  });
+}
+function exportDeck(deck) {
+  const data = { recallme: 1, name: deck.name, cards: deck.cards.map(({ type, question, answer, options, explanation }) => ({ type, question, answer, options, explanation })) };
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = deck.name.replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-") + ".recallme.json"; a.click();
+}
+$("import").onchange = async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data.cards)) throw new Error();
+    memory.decks.unshift({ id: Date.now().toString(36), name: data.name || file.name, created: Date.now(),
+                           cards: data.cards.map((c, i) => ({ ...c, options: c.options || [], id: i, box: 0, due: 0 })) });
+    save(); renderDecks(); toast("Deck imported");
+  } catch (err) { toast("Not a ReCaLLMe deck file"); }
+  e.target.value = "";
+};
+
+// ------------------------------------------------------------ practise
+let session = null;
+function startSession(deckId, all = false) {
+  const decks = deckId ? memory.decks.filter(d => d.id === deckId) : memory.decks;
+  let queue = [];
+  decks.forEach(deck => (all ? deck.cards : dueCards(deck)).forEach(card => queue.push({ deck, card })));
+  queue.sort(() => Math.random() - 0.5);
+  session = { queue, done: 0, correct: 0, points: 0, total: queue.length };
+  renderStudy();
+}
+function grade(item, quality) {   // quality: 0 again, 1 good, 2 easy
+  const c = item.card;
+  c.box = quality === 0 ? 0 : Math.min(INTERVALS.length - 1, c.box + quality);
+  c.due = quality === 0 ? Date.now() : Date.now() + INTERVALS[c.box] * DAY;
+  const pts = [0, 10, 15][quality]; session.points += pts; if (quality) session.correct++;
+  addPoints(pts);
+  if (quality === 0) session.queue.push(item); // see it again in this session
+  session.done++; session.queue.shift(); save(); renderStudy();
+}
+function renderStudy() {
+  const box = $("study"); box.innerHTML = "";
+  if (!memory.decks.length) { box.appendChild(el("div", "empty", "No decks yet. Make one in Create.")); return; }
+  if (!session || !session.queue.length) {
+    const end = el("div", "empty");
+    if (session && session.done) {
+      end.appendChild(el("div", "question", "🎉 Session complete"));
+      end.appendChild(el("p", "", `${session.correct} right out of ${session.done} answers · +${session.points} points`));
+    } else end.appendChild(el("p", "", "Nothing due right now. Come back later, or practise a whole deck."));
+    const again = el("button", "btn primary", "Practise all cards"); again.onclick = () => startSession(null, true);
+    end.appendChild(again); box.appendChild(end); session = null; return;
+  }
+  const item = session.queue[0], c = item.card;
+  const bar = el("div", "progress"), fill = el("div"); fill.style.width = (100 * session.done / Math.max(session.total, session.done + session.queue.length)) + "%";
+  bar.appendChild(fill); box.appendChild(bar);
+  box.appendChild(el("div", "muted", `${item.deck.name} · ${c.type === "mcq" ? "multiple choice" : "flashcard"} · ${session.queue.length} left`));
+  box.appendChild(el("div", "question", c.question));
+
+  if (c.type === "mcq") {
+    const opts = el("div", "options"), choices = [...c.options].sort(() => Math.random() - 0.5);
+    choices.forEach(o => {
+      const b = el("button", "option", o);
+      b.onclick = () => {
+        const right = o === c.answer;
+        opts.querySelectorAll("button").forEach(x => { x.disabled = true; if (x.textContent === c.answer) x.classList.add("right"); });
+        if (!right) b.classList.add("wrong");
+        if (c.explanation) box.appendChild(el("div", "explain", "💡 " + c.explanation));
+        toast(right ? "+10 ✓" : "Not quite");
+        const next = el("button", "btn primary", "Next →"); next.style.marginTop = "auto";
+        next.onclick = () => grade(item, right ? 1 : 0); box.appendChild(next); next.focus();
+      };
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);
+  } else {
+    const reveal = el("button", "btn primary", "Show answer"); reveal.style.marginTop = "auto";
+    reveal.onclick = () => {
+      reveal.remove();
+      box.appendChild(el("div", "answer", c.answer));
+      if (c.explanation) box.appendChild(el("div", "explain", "💡 " + c.explanation));
+      const g = el("div", "grades");
+      [["Again", "see it again now", 0], ["Good", "+10 · later", 1], ["Easy", "+15 · much later", 2]].forEach(([label, hint, q]) => {
+        const b = el("button", "btn" + (q === 1 ? " primary" : ""), label); b.appendChild(el("small", "", hint)); b.onclick = () => grade(item, q); g.appendChild(b);
+      });
+      box.appendChild(g);
+    };
+    box.appendChild(reveal);
+  }
+}
+</script>
+</body>
+</html>
