@@ -73,6 +73,14 @@ curl -H 'Content-Type: application/json' \
 | `POST /read` | a file: image (jpg, png, webp, heic…), pdf, txt, md | `{"text": "..."}` |
 | `POST /generate` | `{"text": "...", "count": 10}` | `{"cards": [...]}` |
 
+### Insomnia
+
+Import `insomnia/ReCaLLMe.insomnia.json` in [Insomnia](https://insomnia.rest)
+(**Import → From File**). It has every endpoint, ready-made examples, the expected error
+cases, and direct calls to the model server for debugging. For the `/read` requests,
+click the `file` field and pick a file from `samples/`. Switch to the
+**Laptop over Wi-Fi** environment to call the service from another device.
+
 A card looks like this:
 
 ```json

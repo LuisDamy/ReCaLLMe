@@ -1,0 +1,359 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-05T12:45:00.000Z",
+  "__export_source": "insomnia.desktop.app:v10",
+  "resources": [
+    {
+      "_id": "wrk_recallme",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "ReCaLLMe",
+      "description": "Endpoints of the ReCaLLMe LLM service. Start it with make mac / make nvidia / make cpu first.",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_recallme",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8000",
+        "model_server": "http://localhost:11434/v1",
+        "vision_model": "qwen3-vl:4b",
+        "text_model": "qwen3:4b"
+      }
+    },
+    {
+      "_id": "env_local",
+      "_type": "environment",
+      "parentId": "env_base",
+      "name": "Local (default)",
+      "data": {
+        "base_url": "http://localhost:8000"
+      }
+    },
+    {
+      "_id": "env_lan",
+      "_type": "environment",
+      "parentId": "env_base",
+      "name": "Laptop over Wi-Fi",
+      "data": {
+        "base_url": "http://192.168.1.10:8000"
+      },
+      "description": "Replace with your laptop's IP to call the service from another device."
+    },
+    {
+      "_id": "fld_svc",
+      "_type": "request_group",
+      "parentId": "wrk_recallme",
+      "name": "1. Service",
+      "metaSortKey": 1
+    },
+    {
+      "_id": "fld_read",
+      "_type": "request_group",
+      "parentId": "wrk_recallme",
+      "name": "2. Read",
+      "metaSortKey": 2
+    },
+    {
+      "_id": "fld_gen",
+      "_type": "request_group",
+      "parentId": "wrk_recallme",
+      "name": "3. Generate",
+      "metaSortKey": 3
+    },
+    {
+      "_id": "fld_err",
+      "_type": "request_group",
+      "parentId": "wrk_recallme",
+      "name": "4. Errors (expected 400)",
+      "metaSortKey": 4
+    },
+    {
+      "_id": "fld_ms",
+      "_type": "request_group",
+      "parentId": "wrk_recallme",
+      "name": "5. Model server (direct, debugging)",
+      "metaSortKey": 5
+    },
+    {
+      "_id": "req_01",
+      "_type": "request",
+      "parentId": "fld_svc",
+      "name": "Health",
+      "method": "GET",
+      "url": "{{ _.base_url }}/health",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "description": "Is the model server reachable and are both models downloaded? Expect \"ok\": true.",
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_02",
+      "_type": "request",
+      "parentId": "fld_svc",
+      "name": "API docs (OpenAPI)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/openapi.json",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "description": "Full API description. Also open {{ _.base_url }}/docs in a browser.",
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_03",
+      "_type": "request",
+      "parentId": "fld_read",
+      "name": "Read image (vision model)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/read",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "id": "pair_3",
+            "name": "file",
+            "type": "file",
+            "fileName": "",
+            "description": "samples/notes.png"
+          }
+        ]
+      },
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "description": "Click the file field and choose a file from the repo's samples/ folder: samples/notes.png, or any photo of notes (jpg, png, webp, heic).",
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_04",
+      "_type": "request",
+      "parentId": "fld_read",
+      "name": "Read PDF with text (no model)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/read",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "id": "pair_4",
+            "name": "file",
+            "type": "file",
+            "fileName": "",
+            "description": "samples/notes.pdf"
+          }
+        ]
+      },
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "description": "Click the file field and choose a file from the repo's samples/ folder: samples/notes.pdf. Fast: the text is extracted directly.",
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_05",
+      "_type": "request",
+      "parentId": "fld_read",
+      "name": "Read scanned PDF (vision model)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/read",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "id": "pair_5",
+            "name": "file",
+            "type": "file",
+            "fileName": "",
+            "description": "samples/notes-scan.pdf"
+          }
+        ]
+      },
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "description": "Click the file field and choose a file from the repo's samples/ folder: samples/notes-scan.pdf. Each page is turned into an image and read by the vision model.",
+      "metaSortKey": 5
+    },
+    {
+      "_id": "req_06",
+      "_type": "request",
+      "parentId": "fld_read",
+      "name": "Read text file (no model)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/read",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "id": "pair_6",
+            "name": "file",
+            "type": "file",
+            "fileName": "",
+            "description": "samples/notes.md"
+          }
+        ]
+      },
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "description": "Click the file field and choose a file from the repo's samples/ folder: samples/notes.md (or any .txt).",
+      "metaSortKey": 6
+    },
+    {
+      "_id": "req_07",
+      "_type": "request",
+      "parentId": "fld_gen",
+      "name": "Generate cards from notes",
+      "method": "POST",
+      "url": "{{ _.base_url }}/generate",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"text\": \"# Photosynthesis\\n\\nPhotosynthesis is how plants, algae and some bacteria turn light energy into chemical energy.\\n\\n- It happens in the **chloroplasts**, mostly in leaf cells.\\n- The green pigment **chlorophyll** absorbs mainly red and blue light and reflects green light.\\n- Overall equation: $6CO_2 + 6H_2O \\\\rightarrow C_6H_{12}O_6 + 6O_2$\\n\\n## The two stages\\n\\n1. **Light-dependent reactions** take place in the thylakoid membranes.\\n   They split water, release oxygen and make ATP and NADPH.\\n2. **Calvin cycle** (light-independent reactions) takes place in the stroma.\\n   It uses ATP and NADPH to fix CO2 into glucose. The key enzyme is **RuBisCO**.\\n\\n## Factors that limit the rate\\n\\nLight intensity, CO2 concentration and temperature.\\n\",\n  \"count\": 8\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "description": "Paste the text from a Read response into \"text\". count = how many cards (1-50).",
+      "metaSortKey": 7
+    },
+    {
+      "_id": "req_08",
+      "_type": "request",
+      "parentId": "fld_gen",
+      "name": "Generate cards (short text)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/generate",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"text\": \"Mitochondria are the powerhouse of the cell. They produce ATP through cellular respiration, which uses oxygen and glucose.\",\n  \"count\": 4\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "description": "",
+      "metaSortKey": 8
+    },
+    {
+      "_id": "req_09",
+      "_type": "request",
+      "parentId": "fld_err",
+      "name": "Generate with empty text",
+      "method": "POST",
+      "url": "{{ _.base_url }}/generate",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"text\": \"   \",\n  \"count\": 5\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "description": "Expect 400: The text is empty.",
+      "metaSortKey": 9
+    },
+    {
+      "_id": "req_10",
+      "_type": "request",
+      "parentId": "fld_err",
+      "name": "Generate with count out of range",
+      "method": "POST",
+      "url": "{{ _.base_url }}/generate",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"text\": \"Some notes.\",\n  \"count\": 100\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "description": "Expect 422: count must be 1-50.",
+      "metaSortKey": 10
+    },
+    {
+      "_id": "req_11",
+      "_type": "request",
+      "parentId": "fld_err",
+      "name": "Read unsupported file type",
+      "method": "POST",
+      "url": "{{ _.base_url }}/read",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "id": "pair_11",
+            "name": "file",
+            "type": "file",
+            "fileName": "",
+            "description": "any .mp3 or .zip"
+          }
+        ]
+      },
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "description": "Pick e.g. an .mp3 or .zip file. Expect 400: Unsupported file type.",
+      "metaSortKey": 11
+    },
+    {
+      "_id": "req_12",
+      "_type": "request",
+      "parentId": "fld_ms",
+      "name": "List models",
+      "method": "GET",
+      "url": "{{ _.model_server }}/models",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "description": "Calls Ollama (or any OpenAI-compatible server) directly. Both models should be listed.",
+      "metaSortKey": 12
+    },
+    {
+      "_id": "req_13",
+      "_type": "request",
+      "parentId": "fld_ms",
+      "name": "Chat with the text model",
+      "method": "POST",
+      "url": "{{ _.model_server }}/chat/completions",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"model\": \"qwen3:4b\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"In one sentence: what is spaced repetition?\"\n    }\n  ],\n  \"max_tokens\": 100,\n  \"think\": false\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "description": "Checks the text model alone, without the ReCaLLMe service. Change the model name if you use another one.",
+      "metaSortKey": 13
+    }
+  ]
+}
