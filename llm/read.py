@@ -8,7 +8,7 @@ import pymupdf
 from PIL import Image, ImageOps
 from pillow_heif import register_heif_opener
 
-from .config import MAX_PDF_PAGES, NO_THINKING, VISION_MODEL, client
+from .config import IMAGE_MAX_SIDE, MAX_PDF_PAGES, MAX_SCANNED_PAGES, NO_THINKING, VISION_MODEL, client
 
 register_heif_opener()  # lets Pillow open iPhone .heic photos
 
@@ -45,7 +45,7 @@ def read_image(data: bytes) -> str:
             {"type": "text", "text": READ_PROMPT},
         ]}],
         temperature=0.1,
-        max_tokens=4096,
+        max_tokens=2048,
         extra_body=NO_THINKING,
     )
     return clean(response.choices[0].message.content)
@@ -53,14 +53,15 @@ def read_image(data: bytes) -> str:
 
 def read_pdf(data: bytes) -> str:
     """Use the PDF's own text when it has one; send scanned pages to the vision model."""
-    pages = []
+    pages, scanned = [], 0
     with pymupdf.open(stream=data, filetype="pdf") as pdf:
         for number, page in enumerate(pdf, start=1):
             if number > MAX_PDF_PAGES:
                 break
             text = page.get_text().strip()
-            if len(text) < 50:  # no real text layer: it's a scan or a photo
-                text = read_image(page.get_pixmap(dpi=150).tobytes("png"))
+            if len(text) < 50 and scanned < MAX_SCANNED_PAGES:  # a scan or a photo
+                scanned += 1
+                text = read_image(page.get_pixmap(dpi=120).tobytes("png"))
             pages.append(text)
     return "\n\n".join(p for p in pages if p)
 
@@ -68,7 +69,7 @@ def read_pdf(data: bytes) -> str:
 def _to_data_url(data: bytes) -> str:
     """Fix rotation, shrink big photos and encode them as a JPEG data URL."""
     image = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
-    image.thumbnail((1600, 1600))
+    image.thumbnail((IMAGE_MAX_SIDE, IMAGE_MAX_SIDE))
     buffer = io.BytesIO()
     image.save(buffer, format="JPEG", quality=90)
     return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode()
