@@ -1,0 +1,86 @@
+from pathlib import Path
+
+import pytest
+from conftest import FAKE_TRANSCRIPTION, fake
+from fastapi.testclient import TestClient
+
+from llm import generate_cards, read_file
+from llm.api import app
+from llm.generate import parse_cards, split_text
+
+SAMPLES = Path(__file__).resolve().parent.parent / "samples"
+api = TestClient(app)
+
+
+def sent_an_image():
+    content = fake.requests[-1]["messages"][-1]["content"]
+    return isinstance(content, list) and content[0]["type"] == "image_url"
+
+
+def test_read_text_file_needs_no_model():
+    before = len(fake.requests)
+    text = read_file("notes.md", (SAMPLES / "notes.md").read_bytes())
+    assert "RuBisCO" in text and len(fake.requests) == before
+
+
+def test_read_image_uses_vision_model_and_cleans_output():
+    text = read_file("notes.png", (SAMPLES / "notes.png").read_bytes())
+    assert text == FAKE_TRANSCRIPTION  # <think> block removed
+    assert sent_an_image() and fake.requests[-1]["model"] == "qwen3-vl:4b"
+
+
+def test_read_pdf_with_text_layer_needs_no_model():
+    before = len(fake.requests)
+    text = read_file("notes.pdf", (SAMPLES / "notes.pdf").read_bytes())
+    assert "Calvin cycle" in text and len(fake.requests) == before
+
+
+def test_read_scanned_pdf_uses_vision_model():
+    text = read_file("notes-scan.pdf", (SAMPLES / "notes-scan.pdf").read_bytes())
+    assert text == FAKE_TRANSCRIPTION and sent_an_image()
+
+
+def test_unsupported_file_type():
+    with pytest.raises(ValueError):
+        read_file("song.mp3", b"...")
+
+
+def test_generate_keeps_only_valid_unique_cards():
+    cards = generate_cards("Some notes about photosynthesis.", count=10)
+    assert [c.question for c in cards] == ["Where does photosynthesis happen?",
+                                           "Which enzyme fixes CO2?"]
+    request = fake.requests[-1]
+    assert request["model"] == "qwen3:4b"
+    assert request["response_format"]["type"] == "json_schema"
+
+
+def test_parse_cards_survives_garbage():
+    assert parse_cards("sorry, I can't") == []
+    assert parse_cards(None) == []
+
+
+def test_mcq_answer_is_matched_case_insensitively():
+    raw = '{"cards":[{"type":"mcq","question":"Q?","answer":"rubisco","options":["RuBisCO","X","Y","Z"],"explanation":""}]}'
+    assert parse_cards(raw)[0].answer == "RuBisCO"
+
+
+def test_split_text_keeps_everything():
+    text = "\n\n".join(f"Paragraph {i} " + "x" * 900 for i in range(10))
+    chunks = split_text(text, size=4000)
+    assert len(chunks) == 3
+    assert all(f"Paragraph {i} " in "".join(chunks) for i in range(10))
+
+
+def test_api_health_read_generate():
+    health = api.get("/health").json()
+    assert health["ok"] and health["missing"] == []
+
+    with open(SAMPLES / "notes.png", "rb") as f:
+        text = api.post("/read", files={"file": ("notes.png", f, "image/png")}).json()["text"]
+    assert text == FAKE_TRANSCRIPTION
+
+    cards = api.post("/generate", json={"text": text, "count": 5}).json()["cards"]
+    assert len(cards) == 2 and cards[1]["options"][0] == "RuBisCO"
+
+    assert api.post("/generate", json={"text": "  "}).status_code == 400
+    assert api.post("/read", files={"file": ("a.mp3", b"x")}).status_code == 400
