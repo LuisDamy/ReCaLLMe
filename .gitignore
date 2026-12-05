@@ -10,3 +10,9 @@ __pycache__/
 
 # JetBrains IDEs (PyCharm, IntelliJ)
 .idea/
+
+# React Native / Expo mobile app
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/

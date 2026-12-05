@@ -26,6 +26,44 @@ FAKE_CARDS = {"cards": [
     {"type": "flashcard", "question": "Where does photosynthesis happen??",
      "answer": "Chloroplasts", "options": [], "explanation": ""},
 ]}
+FAKE_MINDMAP = {
+    "central_topic": "Photosynthesis",
+    "branches": [
+        {
+            "concept": "Light Reactions",
+            "summary": "Chlorophyll in thylakoids absorbs red and blue light to produce ATP and NADPH.",
+            "relation": "captures light in",
+            "subconcepts": [
+                {
+                    "concept": "Chlorophyll",
+                    "summary": "Pigment absorbing red and blue wavelengths.",
+                    "relation": "uses pigment",
+                }
+            ],
+        },
+        {
+            "concept": "Calvin Cycle",
+            "summary": "RuBisCO fixes carbon dioxide into glucose inside the stroma.",
+            "relation": "synthesizes sugar via",
+            "subconcepts": [
+                {
+                    "concept": "RuBisCO",
+                    "summary": "Key carbon-fixing enzyme in the stroma.",
+                    "relation": "catalyzed by",
+                }
+            ],
+        },
+    ],
+}
+FAKE_RECALL = {
+    "mastery": "green",
+    "feedback": "Spot on! You accurately explained light absorption and ATP generation.",
+    "missing_point": "",
+}
+FAKE_SOCRATIC = {
+    "question": "How do the ATP and NADPH from Light Reactions power the Calvin Cycle?",
+    "hint": "Think about the energy carriers moving from thylakoids to the stroma.",
+}
 
 fake = FastAPI()
 fake.requests = []
@@ -43,9 +81,20 @@ async def chat(request: Request):
     fake.requests.append(body)
     content = body["messages"][-1]["content"]
     has_image = isinstance(content, list) and any(p.get("type") == "image_url" for p in content)
+    schema_name = (
+        body.get("response_format", {}).get("json_schema", {}).get("name")
+        if isinstance(body.get("response_format"), dict)
+        else None
+    )
+    payload_by_schema = {
+        "mindmap": FAKE_MINDMAP,
+        "recall_grade": FAKE_RECALL,
+        "socratic": FAKE_SOCRATIC,
+    }
+    payload = payload_by_schema.get(schema_name, FAKE_CARDS)
     # Wrap answers the way real models sometimes do, to test the cleaning.
     answer = (f"<think>hmm</think>{FAKE_TRANSCRIPTION}" if has_image
-              else "```json\n" + json.dumps(FAKE_CARDS) + "\n```")
+              else "```json\n" + json.dumps(payload) + "\n```")
     return {"id": "x", "object": "chat.completion", "created": 0, "model": body["model"],
             "choices": [{"index": 0, "finish_reason": "stop",
                          "message": {"role": "assistant", "content": answer}}],

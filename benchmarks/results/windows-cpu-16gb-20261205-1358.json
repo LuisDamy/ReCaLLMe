@@ -1,0 +1,146 @@
+{
+  "machine": {
+    "name": "Windows - CPU 16GB",
+    "hostname": "Yoga-Laptop",
+    "os": "Windows 11",
+    "arch": "AMD64",
+    "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "cpu_cores_physical": 4,
+    "cpu_cores_logical": 8,
+    "ram_gb": 12.7,
+    "gpu": "none detected",
+    "python": "3.13.7"
+  },
+  "settings": {
+    "llm_base_url": "http://localhost:11434/v1",
+    "vision_model": "qwen3-vl:4b-instruct",
+    "text_model": "qwen3:4b",
+    "image_max_side": 1280,
+    "cards_per_call": 5,
+    "parallel_calls": 2,
+    "count": 6,
+    "repeat": 1
+  },
+  "server": {
+    "ollama_version": "0.40.21",
+    "loaded_models": []
+  },
+  "model_load": {
+    "text_model_error": "Error code: 404 - model 'qwen3:4b' not found",
+    "text_model_load_s": 2.21,
+    "vision_model_error": "Error code: 404 - model 'qwen3-vl:4b-instruct' not found",
+    "vision_model_load_s": 0.05
+  },
+  "summary": {
+    "files": 1,
+    "ok": 0,
+    "errors": 1,
+    "read_s_total": 0.0,
+    "generate_s_total": 0,
+    "total_s": 0.0,
+    "cards": 0,
+    "cards_requested": 6,
+    "ram_peak_gb": 12.06,
+    "cpu_avg_pct": 35.8
+  },
+  "runs": [
+    {
+      "file": "samples\\demo\\lambda-quick.jpg",
+      "type": "jpg",
+      "size_kb": 158,
+      "read_s": 0.03,
+      "generate_s": null,
+      "total_s": 0.03,
+      "chars": 0,
+      "cards": 0,
+      "cards_requested": 6,
+      "flashcards": 0,
+      "mcq": 0,
+      "error": "NotFoundError: Error code: 404 - model 'qwen3-vl:4b-instruct' not found",
+      "error_step": "read",
+      "window": [
+        2.26,
+        2.29
+      ],
+      "cpu_avg_pct": 36.4,
+      "cpu_peak_pct": 36.4,
+      "ram_peak_gb": 12.01,
+      "repeat": 1
+    }
+  ],
+  "timeline": [
+    {
+      "t": 0.52,
+      "cpu_pct": 0.0,
+      "ram_used_gb": 12.06,
+      "phase": "load"
+    },
+    {
+      "t": 1.03,
+      "cpu_pct": 50.4,
+      "ram_used_gb": 12.05,
+      "phase": "load"
+    },
+    {
+      "t": 1.54,
+      "cpu_pct": 66.7,
+      "ram_used_gb": 11.99,
+      "phase": "load"
+    },
+    {
+      "t": 2.05,
+      "cpu_pct": 36.4,
+      "ram_used_gb": 12.01,
+      "phase": "load"
+    },
+    {
+      "t": 2.55,
+      "cpu_pct": 42.4,
+      "ram_used_gb": 12.0,
+      "phase": "idle"
+    },
+    {
+      "t": 3.06,
+      "cpu_pct": 25.0,
+      "ram_used_gb": 12.0,
+      "phase": "idle"
+    },
+    {
+      "t": 3.57,
+      "cpu_pct": 47.3,
+      "ram_used_gb": 12.0,
+      "phase": "idle"
+    },
+    {
+      "t": 4.07,
+      "cpu_pct": 38.7,
+      "ram_used_gb": 12.0,
+      "phase": "idle"
+    },
+    {
+      "t": 4.57,
+      "cpu_pct": 35.4,
+      "ram_used_gb": 12.0,
+      "phase": "idle"
+    },
+    {
+      "t": 5.08,
+      "cpu_pct": 30.4,
+      "ram_used_gb": 12.0,
+      "phase": "idle"
+    },
+    {
+      "t": 5.58,
+      "cpu_pct": 30.5,
+      "ram_used_gb": 11.99,
+      "phase": "idle"
+    },
+    {
+      "t": 6.09,
+      "cpu_pct": 26.9,
+      "ram_used_gb": 12.0,
+      "phase": "idle"
+    }
+  ],
+  "date": "2026-12-05T13:58:23"
+}

@@ -110,3 +110,32 @@ def test_cache_makes_the_second_run_free(tmp_path, monkeypatch):
     cards2 = generate_cards(first, count=4)
     assert first == second and cards1 == cards2
     assert len(fake.requests) - before == 2  # one read + one generate, then cache hits
+
+
+def test_api_mindmap_recall_and_socratic():
+    mm = api.post("/mindmap", json={"text": "Photosynthesis notes", "max_branches": 4}).json()
+    assert mm["topic"] == "Photosynthesis"
+    assert len(mm["nodes"]) == 5  # root + 2 branches + 2 subconcepts
+    assert len(mm["edges"]) == 4
+
+    empty_grade = api.post("/grade-recall", json={
+        "concept": "Light Reactions",
+        "reference_summary": "Chlorophyll absorbs light.",
+        "student_answer": "   ",
+    }).json()
+    assert empty_grade["mastery"] == "red"
+
+    grade = api.post("/grade-recall", json={
+        "concept": "Light Reactions",
+        "reference_summary": "Chlorophyll absorbs light to make ATP.",
+        "student_answer": "Chlorophyll captures light energy to produce ATP.",
+    }).json()
+    assert grade["mastery"] == "green" and grade["missing_point"] == ""
+
+    soc = api.post("/socratic", json={
+        "concept_a": "Light Reactions",
+        "concept_b": "Calvin Cycle",
+        "context": "Photosynthesis",
+    }).json()
+    assert "Calvin Cycle" in soc["question"]
+    assert api.post("/mindmap", json={"text": "   "}).status_code == 400

@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "ReCaLLMe MindMap",
+    "slug": "recallme-mindmap",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Scan handwritten study notes and whiteboards to build mind maps.",
+        "NSPhotoLibraryUsageDescription": "Import photos of study notes to convert into interactive mind maps."
+      }
+    },
+    "android": {
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
