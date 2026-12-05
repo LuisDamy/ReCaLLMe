@@ -10,7 +10,7 @@ This repo is the **LLM part**: it reads notes and generates study cards. The stu
  📷 photo / 📄 PDF / ✏️ text
             │
             ▼
-   1. READ      vision model (qwen3-vl:4b) transcribes images and scanned pages
+   1. READ      vision model (qwen3-vl:4b-instruct) transcribes images and scanned pages
             │   PDFs with real text and .txt/.md files skip the model
             ▼
    2. GENERATE  text model (qwen3:4b) writes flashcards + multiple-choice questions
@@ -38,7 +38,8 @@ You need Docker. Pick your machine:
 > Why not Ollama in Docker on a Mac? Docker on macOS cannot use the Apple GPU, so it would
 > run on the CPU only. The Ollama app uses the GPU and is much faster.
 
-The first start downloads the two models (about 6 GB in total). With Docker profiles this
+The first start downloads the two models (about 6 GB in total). Copy the settings file
+once with `cp .env.example .env` (optional: without it the defaults are used). With Docker profiles this
 happens inside the `ollama` container; follow it with `docker compose logs -f`.
 
 No `make`? Use the commands at the top of `docker-compose.yml`.
@@ -55,7 +56,7 @@ make try FILE=samples/notes.md         # plain text
 ```
 
 It prints the text that was read, then the cards, with timings. To try your own photo,
-put it in `samples/` and rebuild (`docker compose up --build`).
+put it in `samples/`: the folder is shared with the container, so no rebuild is needed.
 
 Or call the API (docs at http://localhost:8000/docs):
 
@@ -93,14 +94,37 @@ A card looks like this:
 
 ## Settings
 
-Copy `.env.example` to `.env`:
+Copy `.env.example` to `.env` and edit it. After a change, restart with `docker compose up`
+(no rebuild needed).
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `LLM_BASE_URL` | `http://host.docker.internal:11434/v1` | the model server |
-| `VISION_MODEL` | `qwen3-vl:4b` | reads images; try `qwen3-vl:8b` for messy handwriting |
-| `TEXT_MODEL` | `qwen3:4b` | writes the cards; try `qwen3:8b` for better cards |
 | `LLM_API_KEY` | `not-needed` | only for servers that need a key |
+| `LLM_TIMEOUT` | `300` | seconds to wait for one model answer |
+| `VISION_MODEL` | `qwen3-vl:4b-instruct` | reads images; `qwen3-vl:2b-instruct` is faster, `qwen3-vl:8b-instruct` better on messy handwriting |
+| `TEXT_MODEL` | `qwen3:4b` | writes the cards; `qwen3:8b` for better cards |
+| `IMAGE_MAX_SIDE` | `1280` | longest side of an image sent to the vision model, in pixels; lower is faster |
+| `MAX_PDF_PAGES` | `100` | PDF pages read at most (pages with real text are instant) |
+| `MAX_SCANNED_PAGES` | `10` | scanned PDF pages sent to the vision model at most (each one is slow) |
+
+A new model must be downloaded first, e.g. `ollama pull qwen3-vl:2b-instruct`.
+
+## Speed
+
+Reading an image is the slow step: each photo is one vision-model call. To keep it fast:
+
+- **Check the GPU is used:** while a request runs, `ollama ps` should show `100% GPU`.
+- **Use `-instruct` vision models.** The plain `qwen3-vl` tags can "think" before
+  answering, which is several times slower. For the text model, the service already
+  turns thinking off.
+- **The first request after a while is slower:** Ollama loads the model into memory.
+  Keep it loaded longer with `OLLAMA_KEEP_ALIVE=30m` (set it before starting Ollama).
+- **Lower `IMAGE_MAX_SIDE`**, or switch to `qwen3-vl:2b-instruct`.
+- **Rotate sideways photos before uploading**: the model reads upright text better.
+- In Insomnia, raise **Preferences → Request timeout** (e.g. 300000 ms) for photos.
+
+Requests run in parallel: a slow photo does not block other requests.
 
 ## Code
 

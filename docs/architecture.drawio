@@ -162,7 +162,7 @@
         <mxCell id="ms" value="MODEL SERVER - any OpenAI-compatible API, chosen with one setting: LLM_BASE_URL" style="swimlane;html=1;startSize=30;fillColor=#e1d5e7;strokeColor=#9673a6;rounded=1;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="300" y="700" width="1260" height="250" as="geometry" />
         </mxCell>
-        <mxCell id="ollama" value="&lt;b&gt;Ollama&lt;/b&gt; (default)&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;qwen3-vl:4b - reads images&lt;br&gt;qwen3:4b - writes cards&lt;br&gt;(8b versions for better quality)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;strokeWidth=2;" vertex="1" parent="ms">
+        <mxCell id="ollama" value="&lt;b&gt;Ollama&lt;/b&gt; (default)&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;qwen3-vl:4b-instruct - reads images&lt;br&gt;qwen3:4b - writes cards&lt;br&gt;(8b versions for better quality)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;strokeWidth=2;" vertex="1" parent="ms">
           <mxGeometry x="470" y="45" width="320" height="75" as="geometry" />
         </mxCell>
         <mxCell id="rt_mac" value="&lt;b&gt;Mac&lt;/b&gt; M1/M2/M3&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Ollama app, Apple GPU&lt;br&gt;&lt;i&gt;make mac&lt;/i&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="ms">

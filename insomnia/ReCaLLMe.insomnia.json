@@ -20,9 +20,20 @@
       "data": {
         "base_url": "http://localhost:8000",
         "model_server": "http://localhost:11434/v1",
-        "vision_model": "qwen3-vl:4b",
+        "vision_model": "qwen3-vl:4b-instruct",
         "text_model": "qwen3:4b"
-      }
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url",
+          "model_server",
+          "vision_model",
+          "text_model"
+        ]
+      },
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 0
     },
     {
       "_id": "env_local",
@@ -30,8 +41,22 @@
       "parentId": "env_base",
       "name": "Local (default)",
       "data": {
-        "base_url": "http://localhost:8000"
-      }
+        "base_url": "http://localhost:8000",
+        "model_server": "http://localhost:11434/v1",
+        "vision_model": "qwen3-vl:4b-instruct",
+        "text_model": "qwen3:4b"
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url",
+          "model_server",
+          "vision_model",
+          "text_model"
+        ]
+      },
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 0
     },
     {
       "_id": "env_lan",
@@ -39,9 +64,23 @@
       "parentId": "env_base",
       "name": "Laptop over Wi-Fi",
       "data": {
-        "base_url": "http://192.168.1.10:8000"
+        "base_url": "http://192.168.1.10:8000",
+        "model_server": "http://192.168.1.10:11434/v1",
+        "vision_model": "qwen3-vl:4b-instruct",
+        "text_model": "qwen3:4b"
       },
-      "description": "Replace with your laptop's IP to call the service from another device."
+      "description": "Replace with your laptop's IP to call the service from another device.",
+      "dataPropertyOrder": {
+        "&": [
+          "base_url",
+          "model_server",
+          "vision_model",
+          "text_model"
+        ]
+      },
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 0
     },
     {
       "_id": "fld_svc",
@@ -342,7 +381,7 @@
       "url": "{{ _.model_server }}/chat/completions",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"model\": \"qwen3:4b\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"In one sentence: what is spaced repetition?\"\n    }\n  ],\n  \"max_tokens\": 100,\n  \"think\": false\n}"
+        "text": "{\n  \"model\": \"{{ _.text_model }}\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"In one sentence: what is spaced repetition?\"\n    }\n  ],\n  \"max_tokens\": 100,\n  \"think\": false\n}"
       },
       "headers": [
         {
