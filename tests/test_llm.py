@@ -6,9 +6,10 @@ from fastapi.testclient import TestClient
 
 from llm import generate_cards, read_file
 from llm.api import app
-from llm.generate import parse_cards, split_text
+from llm import cache, config
+from llm.generate import parse_cards, pick_chunks, split_text
 
-SAMPLES = Path(__file__).resolve().parent.parent / "samples"
+SAMPLES = Path(__file__).resolve().parent.parent / "samples" / "demo"
 api = TestClient(app)
 
 
@@ -19,24 +20,24 @@ def sent_an_image():
 
 def test_read_text_file_needs_no_model():
     before = len(fake.requests)
-    text = read_file("notes.md", (SAMPLES / "notes.md").read_bytes())
+    text = read_file("photosynthesis.md", (SAMPLES / "photosynthesis.md").read_bytes())
     assert "RuBisCO" in text and len(fake.requests) == before
 
 
 def test_read_image_uses_vision_model_and_cleans_output():
-    text = read_file("notes.png", (SAMPLES / "notes.png").read_bytes())
+    text = read_file("photosynthesis.png", (SAMPLES / "photosynthesis.png").read_bytes())
     assert text == FAKE_TRANSCRIPTION  # <think> block removed
     assert sent_an_image() and fake.requests[-1]["model"] == "qwen3-vl:4b-instruct"
 
 
 def test_read_pdf_with_text_layer_needs_no_model():
     before = len(fake.requests)
-    text = read_file("notes.pdf", (SAMPLES / "notes.pdf").read_bytes())
+    text = read_file("photosynthesis.pdf", (SAMPLES / "photosynthesis.pdf").read_bytes())
     assert "Calvin cycle" in text and len(fake.requests) == before
 
 
 def test_read_scanned_pdf_uses_vision_model():
-    text = read_file("notes-scan.pdf", (SAMPLES / "notes-scan.pdf").read_bytes())
+    text = read_file("photosynthesis-scan.pdf", (SAMPLES / "photosynthesis-scan.pdf").read_bytes())
     assert text == FAKE_TRANSCRIPTION and sent_an_image()
 
 
@@ -75,8 +76,8 @@ def test_api_health_read_generate():
     health = api.get("/health").json()
     assert health["ok"] and health["missing"] == []
 
-    with open(SAMPLES / "notes.png", "rb") as f:
-        text = api.post("/read", files={"file": ("notes.png", f, "image/png")}).json()["text"]
+    with open(SAMPLES / "photosynthesis.png", "rb") as f:
+        text = api.post("/read", files={"file": ("photosynthesis.png", f, "image/png")}).json()["text"]
     assert text == FAKE_TRANSCRIPTION
 
     cards = api.post("/generate", json={"text": text, "count": 5}).json()["cards"]
@@ -84,3 +85,28 @@ def test_api_health_read_generate():
 
     assert api.post("/generate", json={"text": "  "}).status_code == 400
     assert api.post("/read", files={"file": ("a.mp3", b"x")}).status_code == 400
+
+
+def test_pick_chunks_spreads_over_the_text():
+    chunks = [f"c{i}" for i in range(10)]
+    assert pick_chunks(chunks, 2) == ["c0", "c5"]
+    assert pick_chunks(chunks[:3], 5) == ["c0", "c1", "c2"]
+
+
+def test_long_text_uses_few_model_calls():
+    text = "\n\n".join(f"Paragraph {i} " + "x" * 900 for i in range(40))  # ~10 chunks
+    before = len(fake.requests)
+    generate_cards(text, count=10)
+    assert len(fake.requests) - before == 2  # 10 cards / 5 per call, not one call per chunk
+
+
+def test_cache_makes_the_second_run_free(tmp_path, monkeypatch):
+    monkeypatch.setattr(cache, "CACHE_DIR", str(tmp_path))
+    image = (SAMPLES / "photosynthesis.png").read_bytes()
+    before = len(fake.requests)
+    first = read_file("a.png", image)
+    second = read_file("b.png", image)
+    cards1 = generate_cards(first, count=4)
+    cards2 = generate_cards(first, count=4)
+    assert first == second and cards1 == cards2
+    assert len(fake.requests) - before == 2  # one read + one generate, then cache hits

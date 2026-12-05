@@ -1,9 +1,10 @@
 """Try the LLM steps on one file, from the command line.
 
-    python scripts/try_llm.py samples/notes.png
-    python scripts/try_llm.py samples/notes.pdf --count 6
+    python scripts/try_llm.py samples/demo/lambda-quick.jpg
+    python scripts/try_llm.py samples/pdf/pipeline-slides.pdf --count 10
 
 Prints the text that was read, then the cards, with timings.
+A file already processed comes from the cache (.cache/) and takes ~0 s.
 """
 import argparse
 import sys
@@ -18,7 +19,7 @@ from llm import config, generate_cards, read_file  # noqa: E402
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("file", help="an image, a PDF, a .txt or a .md file")
-    parser.add_argument("--count", type=int, default=10, help="how many cards (default 10)")
+    parser.add_argument("--count", type=int, default=6, help="how many cards (default 6)")
     args = parser.parse_args()
 
     path = Path(args.file)

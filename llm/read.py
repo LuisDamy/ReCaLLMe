@@ -8,6 +8,7 @@ import pymupdf
 from PIL import Image, ImageOps
 from pillow_heif import register_heif_opener
 
+from . import cache
 from .config import IMAGE_MAX_SIDE, MAX_PDF_PAGES, MAX_SCANNED_PAGES, NO_THINKING, VISION_MODEL, client
 
 register_heif_opener()  # lets Pillow open iPhone .heic photos
@@ -25,15 +26,18 @@ Output only the transcription, nothing else."""
 
 
 def read_file(filename: str, data: bytes) -> str:
-    """Return the text content of an uploaded file."""
+    """Return the text content of an uploaded file (cached: same file = instant)."""
     ext = Path(filename).suffix.lower()
-    if ext in IMAGE_TYPES:
-        return read_image(data)
-    if ext == ".pdf":
-        return read_pdf(data)
     if ext in TEXT_TYPES:
         return data.decode("utf-8", errors="replace").strip()
-    raise ValueError(f"Unsupported file type '{ext}'. Use an image, a PDF, .txt or .md.")
+    if ext not in IMAGE_TYPES and ext != ".pdf":
+        raise ValueError(f"Unsupported file type '{ext}'. Use an image, a PDF, .txt or .md.")
+    name = "read-" + cache.key(data, VISION_MODEL, IMAGE_MAX_SIDE, MAX_PDF_PAGES)
+    text = cache.get(name)
+    if text is None:
+        text = read_image(data) if ext in IMAGE_TYPES else read_pdf(data)
+        cache.put(name, text)
+    return text
 
 
 def read_image(data: bytes) -> str:

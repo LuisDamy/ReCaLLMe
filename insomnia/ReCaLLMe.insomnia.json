@@ -160,14 +160,14 @@
             "name": "file",
             "type": "file",
             "fileName": "",
-            "description": "samples/notes.png"
+            "description": "samples/demo/lambda-quick.jpg (fast) or samples/notes/*.jpg"
           }
         ]
       },
       "headers": [],
       "parameters": [],
       "authentication": {},
-      "description": "Click the file field and choose a file from the repo's samples/ folder: samples/notes.png, or any photo of notes (jpg, png, webp, heic).",
+      "description": "Click the file field and choose a file from the repo's samples/ folder: samples/demo/lambda-quick.jpg (fast) or samples/notes/*.jpg, or any photo of notes (jpg, png, webp, heic).",
       "metaSortKey": 3
     },
     {
@@ -185,14 +185,14 @@
             "name": "file",
             "type": "file",
             "fileName": "",
-            "description": "samples/notes.pdf"
+            "description": "samples/demo/photosynthesis.pdf or samples/pdf/pipeline-slides.pdf"
           }
         ]
       },
       "headers": [],
       "parameters": [],
       "authentication": {},
-      "description": "Click the file field and choose a file from the repo's samples/ folder: samples/notes.pdf. Fast: the text is extracted directly.",
+      "description": "Click the file field and choose a file from the repo's samples/ folder: samples/demo/photosynthesis.pdf or samples/pdf/pipeline-slides.pdf. Fast: the text is extracted directly.",
       "metaSortKey": 4
     },
     {
@@ -210,14 +210,14 @@
             "name": "file",
             "type": "file",
             "fileName": "",
-            "description": "samples/notes-scan.pdf"
+            "description": "samples/demo/photosynthesis-scan.pdf"
           }
         ]
       },
       "headers": [],
       "parameters": [],
       "authentication": {},
-      "description": "Click the file field and choose a file from the repo's samples/ folder: samples/notes-scan.pdf. Each page is turned into an image and read by the vision model.",
+      "description": "Click the file field and choose a file from the repo's samples/ folder: samples/demo/photosynthesis-scan.pdf. Each page is turned into an image and read by the vision model.",
       "metaSortKey": 5
     },
     {
@@ -235,14 +235,14 @@
             "name": "file",
             "type": "file",
             "fileName": "",
-            "description": "samples/notes.md"
+            "description": "samples/demo/photosynthesis.md"
           }
         ]
       },
       "headers": [],
       "parameters": [],
       "authentication": {},
-      "description": "Click the file field and choose a file from the repo's samples/ folder: samples/notes.md (or any .txt).",
+      "description": "Click the file field and choose a file from the repo's samples/ folder: samples/demo/photosynthesis.md (or any .txt).",
       "metaSortKey": 6
     },
     {

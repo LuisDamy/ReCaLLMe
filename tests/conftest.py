@@ -60,6 +60,7 @@ def _free_port():
 
 PORT = _free_port()
 os.environ["LLM_BASE_URL"] = f"http://127.0.0.1:{PORT}/v1"
+os.environ["CACHE_DIR"] = ""  # tests count model calls: no cache unless a test turns it on
 _server = uvicorn.Server(uvicorn.Config(fake, host="127.0.0.1", port=PORT, log_level="warning"))
 threading.Thread(target=_server.run, daemon=True).start()
 while not _server.started:

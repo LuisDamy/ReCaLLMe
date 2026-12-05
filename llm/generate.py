@@ -1,11 +1,14 @@
 """Step 2 - GENERATE: turn notes text into flashcards and multiple-choice questions."""
 import json
+import math
 import re
+from concurrent.futures import ThreadPoolExecutor
 from typing import Literal
 
 from pydantic import BaseModel, ValidationError
 
-from .config import NO_THINKING, TEXT_MODEL, client
+from . import cache
+from .config import CARDS_PER_CALL, NO_THINKING, PARALLEL_CALLS, TEXT_MODEL, client
 from .read import clean
 
 CHUNK_CHARS = 4000  # long notes are split so a small model keeps its focus
@@ -53,13 +56,33 @@ Answer with JSON only: {"cards": [...]}"""
 
 
 def generate_cards(text: str, count: int = 10) -> list[Card]:
-    """Return about `count` cards covering the whole text, half flashcards and half MCQs."""
-    chunks = split_text(text)
-    per_chunk = max(2, round(count / len(chunks)))
-    cards: list[Card] = []
-    for chunk in chunks:
-        cards += _generate_for_chunk(chunk, per_chunk)
-    return dedupe(cards)[:count]
+    """Return about `count` cards, half flashcards and half MCQs (cached: same text = instant).
+
+    Speed: long notes are not sent whole. At most count / CARDS_PER_CALL chunks are used,
+    spread evenly over the text, and PARALLEL_CALLS of them are sent at the same time.
+    """
+    name = "cards-" + cache.key(text, count, TEXT_MODEL)
+    cached = cache.get(name)
+    if cached is not None:
+        return [Card(**c) for c in cached]
+
+    chunks = pick_chunks(split_text(text), max(1, math.ceil(count / CARDS_PER_CALL)))
+    per_chunk = max(2, math.ceil(count / len(chunks)))
+    with ThreadPoolExecutor(max_workers=max(1, PARALLEL_CALLS)) as pool:
+        results = pool.map(lambda chunk: _generate_for_chunk(chunk, per_chunk), chunks)
+    cards = dedupe([card for result in results for card in result])[:count]
+
+    if cards:
+        cache.put(name, [c.model_dump() for c in cards])
+    return cards
+
+
+def pick_chunks(chunks: list[str], n: int) -> list[str]:
+    """Keep n chunks spread evenly from start to end (all of them if there are few)."""
+    if len(chunks) <= n:
+        return chunks
+    step = len(chunks) / n
+    return [chunks[int(i * step)] for i in range(n)]
 
 
 def _generate_for_chunk(chunk: str, count: int) -> list[Card]:

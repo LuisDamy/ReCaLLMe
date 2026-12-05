@@ -11,6 +11,9 @@ LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "300"))
 MAX_PDF_PAGES = int(os.getenv("MAX_PDF_PAGES", "100"))   # pages with real text are instant
 MAX_SCANNED_PAGES = int(os.getenv("MAX_SCANNED_PAGES", "10"))  # each one is a vision-model call
 IMAGE_MAX_SIDE = int(os.getenv("IMAGE_MAX_SIDE", "1280"))  # smaller image = fewer tokens = faster
+CARDS_PER_CALL = int(os.getenv("CARDS_PER_CALL", "5"))  # long notes: at most count/5 model calls
+PARALLEL_CALLS = int(os.getenv("PARALLEL_CALLS", "2"))  # model calls sent at the same time
+CACHE_DIR = os.getenv("CACHE_DIR", ".cache")  # empty = no cache
 
 client = OpenAI(base_url=LLM_BASE_URL, api_key=LLM_API_KEY, timeout=LLM_TIMEOUT)
 

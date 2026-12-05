@@ -49,20 +49,36 @@ No `make`? Use the commands at the top of `docker-compose.yml`.
 With the service running, in another terminal:
 
 ```bash
-make try FILE=samples/notes.png        # handwritten-style notes (image)
-make try FILE=samples/notes-scan.pdf   # scanned PDF -> vision model
-make try FILE=samples/notes.pdf        # PDF with text -> no vision model needed
-make try FILE=samples/notes.md         # plain text
+make demo                                                    # fastest real example: 1 small photo, 5 cards
+make try FILE=samples/notes/06-rule-based-classification.jpg # a full notebook page
+make try FILE=samples/pdf/pipeline-slides.pdf COUNT=10       # 87 slides, no vision model needed
+make try FILE=samples/demo/photosynthesis.md                 # plain text, the fastest
 ```
 
 It prints the text that was read, then the cards, with timings. To try your own photo,
 put it in `samples/`: the folder is shared with the container, so no rebuild is needed.
 
+### Samples
+
+| Folder | What | Speed |
+|---|---|---|
+| `samples/demo/` | `lambda-quick.jpg`: one short page of handwritten notes, made small for speed. `photosynthesis.*`: the same synthetic notes as image, PDF, scanned PDF and Markdown | fastest |
+| `samples/notes/` | 8 real handwritten notebook pages (big data, data mining, data warehouses), upright and resized | ~1 vision call each |
+| `samples/pdf/` | `pipeline-slides.pdf` (87 lecture slides), `cnts-quiz.pdf` and `cnts-quiz-extra.pdf` (exam question banks) | no vision model |
+
+> The slides and question banks are course material: if this repo is public, check that
+> you may share them, or remove them from `samples/pdf/`.
+
+### Before a live demo
+
+Run `make warmup` once. It processes every sample and keeps the results in `.cache/`, so
+during the pitch each sample answers instantly. `make clear-cache` forgets them.
+
 Or call the API (docs at http://localhost:8000/docs):
 
 ```bash
 curl localhost:8000/health
-curl -F file=@samples/notes.png localhost:8000/read
+curl -F file=@samples/demo/lambda-quick.jpg localhost:8000/read
 curl -H 'Content-Type: application/json' \
      -d '{"text": "Chlorophyll absorbs red and blue light.", "count": 4}' \
      localhost:8000/generate
@@ -107,6 +123,8 @@ Copy `.env.example` to `.env` and edit it. After a change, restart with `docker 
 | `IMAGE_MAX_SIDE` | `1280` | longest side of an image sent to the vision model, in pixels; lower is faster |
 | `MAX_PDF_PAGES` | `100` | PDF pages read at most (pages with real text are instant) |
 | `MAX_SCANNED_PAGES` | `10` | scanned PDF pages sent to the vision model at most (each one is slow) |
+| `CARDS_PER_CALL` | `5` | long notes: one model call per this many cards |
+| `PARALLEL_CALLS` | `2` | model calls sent at the same time |
 
 A new model must be downloaded first, e.g. `ollama pull qwen3-vl:2b-instruct`.
 
@@ -124,12 +142,18 @@ Reading an image is the slow step: each photo is one vision-model call. To keep 
 - **Rotate sideways photos before uploading**: the model reads upright text better.
 - In Insomnia, raise **Preferences → Request timeout** (e.g. 300000 ms) for photos.
 
+Generating cards is fast even for long documents: for 10 cards only 2 parts of the text,
+spread from start to end, go to the model (`CARDS_PER_CALL`), 2 at a time
+(`PARALLEL_CALLS`; for real parallelism start Ollama with `OLLAMA_NUM_PARALLEL=2`).
+The same file or text is never processed twice: results are cached in `.cache/`.
+
 Requests run in parallel: a slow photo does not block other requests.
 
 ## Code
 
 ```
 llm/config.py     settings from environment variables
+llm/cache.py      disk cache: the same file or text is processed once
 llm/read.py       step 1: image / PDF / text -> text
 llm/generate.py   step 2: text -> cards (JSON schema, validation, dedupe)
 llm/api.py        HTTP API: /health, /read, /generate

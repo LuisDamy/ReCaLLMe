@@ -39,8 +39,12 @@ services:
       IMAGE_MAX_SIDE: ${IMAGE_MAX_SIDE:-1280}
       MAX_PDF_PAGES: ${MAX_PDF_PAGES:-100}
       MAX_SCANNED_PAGES: ${MAX_SCANNED_PAGES:-10}
+      CARDS_PER_CALL: ${CARDS_PER_CALL:-5}
+      PARALLEL_CALLS: ${PARALLEL_CALLS:-2}
+      CACHE_DIR: /srv/.cache
     volumes:
       - ./samples:/srv/samples  # drop your own photos here, no rebuild needed
+      - ./.cache:/srv/.cache    # results already computed: a repeated demo is instant
     extra_hosts:
       - "host.docker.internal:host-gateway"  # makes the host reachable on Linux too
 

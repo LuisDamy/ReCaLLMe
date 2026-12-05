@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .venv/
+.cache/
 
 # macOS
 .DS_Store
