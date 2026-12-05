@@ -120,11 +120,11 @@ class Sampler(threading.Thread):
         super().__init__(daemon=True)
         self.every, self.phase, self.samples = every, "idle", []
         self.start_time = time.time()
-        self._stop = threading.Event()
+        self._halt = threading.Event()
         psutil.cpu_percent(None)  # first call primes the counter
 
     def run(self):
-        while not self._stop.wait(self.every):
+        while not self._halt.wait(self.every):
             memory = psutil.virtual_memory()
             self.samples.append({
                 "t": round(time.time() - self.start_time, 2),
@@ -134,7 +134,7 @@ class Sampler(threading.Thread):
             })
 
     def stop(self):
-        self._stop.set()
+        self._halt.set()
         self.join()
 
     def window(self, start: float, end: float) -> dict:
@@ -238,20 +238,23 @@ def main():
     files = args.files or all_samples()
     print(f"Files   : {len(files)} (x{args.repeat})\n")
     runs = []
-    for repeat in range(1, args.repeat + 1):
-        for file in files:
-            path = (ROOT / file).resolve()
-            if not path.exists():
-                print(f"  skip (not found): {file}")
-                continue
-            result = bench_file(path, args.count, sampler)
-            result["repeat"] = repeat
-            runs.append(result)
-            status = f"ERROR in {result['error_step']}: {result['error']}" if result["error"] else \
-                f"{result['cards']}/{args.count} cards"
-            print(f"  {result['file']:<50} read {result['read_s'] or 0:>6.1f}s  generate "
-                  f"{result['generate_s'] or 0:>6.1f}s  total {result['total_s']:>6.1f}s  "
-                  f"RAM peak {result['ram_peak_gb']} GB  {status}")
+    try:
+        for repeat in range(1, args.repeat + 1):
+            for file in files:
+                path = (ROOT / file).resolve()
+                if not path.exists():
+                    print(f"  skip (not found): {file}")
+                    continue
+                result = bench_file(path, args.count, sampler)
+                result["repeat"] = repeat
+                runs.append(result)
+                status = f"ERROR in {result['error_step']}: {result['error']}" if result["error"] else \
+                    f"{result['cards']}/{args.count} cards"
+                print(f"  {result['file']:<50} read {result['read_s'] or 0:>6.1f}s  generate "
+                      f"{result['generate_s'] or 0:>6.1f}s  total {result['total_s']:>6.1f}s  "
+                      f"RAM peak {result['ram_peak_gb']} GB  {status}")
+    except KeyboardInterrupt:
+        print("\nStopped: saving the files measured so far.")
 
     server = ollama_status()
     sampler.stop()
@@ -291,7 +294,7 @@ def main():
           f"total {summary['total_s']} s · RAM peak {summary['ram_peak_gb']} GB · CPU avg {summary['cpu_avg_pct']} %")
     for model in server.get("loaded_models", []):
         print(f"  {model['model']}: {model['size_gb']} GB, {model['on_gpu_pct']}% on GPU")
-    print(f"\nSaved {path.relative_to(ROOT)}\nCharts: python scripts/benchmark_charts.py")
+    print(f"\nSaved {path}\nCharts: python scripts/benchmark_charts.py")
 
 
 if __name__ == "__main__":
