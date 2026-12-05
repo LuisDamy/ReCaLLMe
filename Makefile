@@ -27,7 +27,13 @@ warmup:   ## run every sample once so a live demo answers instantly from the cac
 clear-cache:  ## forget cached results
 	rm -rf .cache
 
+bench:    ## benchmark THIS machine on all samples (run on the host), e.g. make bench NAME="MacBook Pro M1 Pro 32GB"
+	python scripts/benchmark.py --name "$(NAME)"
+
+charts:   ## draw comparison charts + benchmarks/SUMMARY.md from all machines' results
+	python scripts/benchmark_charts.py
+
 test:     ## unit tests, no model needed
 	python -m pytest -q
 
-.PHONY: mac nvidia cpu try demo warmup clear-cache test
+.PHONY: mac nvidia cpu try demo warmup clear-cache bench charts test

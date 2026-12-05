@@ -1,0 +1,4 @@
+-r requirements.txt
+# for scripts/benchmark.py and scripts/benchmark_charts.py (run on the host, not in Docker)
+psutil>=5.9
+matplotlib>=3.8

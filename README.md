@@ -149,6 +149,49 @@ The same file or text is never processed twice: results are cached in `.cache/`.
 
 Requests run in parallel: a slow photo does not block other requests.
 
+## Benchmark: compare machines
+
+Measure the whole pipeline (read -> generate -> cards or errors) on every machine, with
+CPU and RAM use, and draw charts for the presentation.
+
+Run it **on the host**, with the model server running (inside Docker you would measure
+the container, not the machine):
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-bench.txt
+python scripts/benchmark.py --name "MacBook Pro M1 Pro 32GB"   # all files in samples/
+python scripts/benchmark_charts.py                             # charts for every machine
+```
+
+With `make`: `make bench NAME="MacBook Pro M1 Pro 32GB"` then `make charts`.
+
+| Step | What it records |
+|---|---|
+| machine | OS, CPU, cores, RAM, GPU, model server, models, Ollama GPU share |
+| model load | first call to each model, measured apart |
+| every sample file | read time, generate time, total, characters read, cards (flashcards / MCQ), errors |
+| the whole run | CPU % and RAM used every 0.5 s, tagged read / generate |
+
+Each machine adds a file to `benchmarks/results/` (commit it). `benchmark_charts.py` takes
+the latest run of each machine and writes:
+
+| Output | Shows |
+|---|---|
+| `benchmarks/charts/01-total-time.png` | total time per machine, split into read and generate |
+| `benchmarks/charts/02-time-per-file.png` | every sample, one bar per machine; failed files hatched |
+| `benchmarks/charts/03-time-by-input-type.png` | photo vs PDF vs text, read and generate |
+| `benchmarks/charts/04-memory.png` | peak RAM used vs total RAM |
+| `benchmarks/charts/05-cpu.png` | average and peak CPU (low CPU + fast = GPU at work) |
+| `benchmarks/charts/06-results.png` | cards produced and errors |
+| `benchmarks/charts/timeline-<machine>.png` | CPU and RAM over time, phases shaded |
+| `benchmarks/SUMMARY.md` | every number in tables, including each error message |
+
+Options: `--files <file> ...` to run only some files, `--count 10` cards per file,
+`--repeat 3` to average several runs. The cache is always off during a benchmark.
+On a Mac the GPU load itself is not measured (it needs `sudo powermetrics`); the
+"Models on GPU" column in the summary shows how much of each model Ollama put on the GPU.
+
 ## Code
 
 ```
@@ -158,6 +201,9 @@ llm/read.py       step 1: image / PDF / text -> text
 llm/generate.py   step 2: text -> cards (JSON schema, validation, dedupe)
 llm/api.py        HTTP API: /health, /read, /generate
 scripts/try_llm.py  run both steps on one file from the terminal
+scripts/benchmark.py         measure this machine on all samples
+scripts/benchmark_charts.py  charts + summary comparing all machines
+benchmarks/       results (one file per machine run), charts and SUMMARY.md
 samples/          example inputs
 tests/            tests with a fake model server (no GPU needed): make test
 ```
