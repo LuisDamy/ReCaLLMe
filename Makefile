@@ -1,5 +1,5 @@
 # Shortcuts. Run `make mac`, `make nvidia` or `make cpu`.
-VISION_MODEL ?= qwen3-vl:4b
+VISION_MODEL ?= qwen3-vl:4b-instruct
 TEXT_MODEL ?= qwen3:4b
 
 mac:      ## Ollama app on the Mac (Apple GPU), service in Docker
