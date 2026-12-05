@@ -3,3 +3,9 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .venv/
+
+# macOS
+.DS_Store
+
+# JetBrains IDEs (PyCharm, IntelliJ)
+.idea/
